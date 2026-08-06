@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analysis I &amp; II Prüfungstrainer</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   Konzept: Vorlesungsskript / Moodle-Kursseite — keine Metapher,
+   sondern die tatsächliche Fachvernacular: nummerierte Definition-/
+   Satz-/Merksatz-Umgebungen wie im echten Skript, seriöse Typo,
+   stille Farben. Seitenleiste = Kurs-Inhaltsverzeichnis.
+   ============================================================ */
+:root{
+  --bg:#F3F4F2; --surface:#FFFFFF; --surface-2:#F7F8F6;
+  --ink:#1B1D1F; --ink-soft:#565A5E;
+  --line:#DEE1DC;
+  --side-bg:#16232E; --side-ink:#CBD5DD; --side-ink-dim:#7E8B96; --side-active:#233B52;
+  --accent:#1E4E8C; --accent-2:#2E6E62; --warn:#9C4A3B; --good:#3C6E4A; --gold:#966A1E;
+  --radius:4px;
+  --font-serif:'Times New Roman','Nimbus Roman',Georgia,serif;
+  --font-sans:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --font-mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  /* Legacy Aliase — so bleiben bestehende Inline-styles in den Views gültig */
+  --red:var(--warn); --green:var(--good); --blue:var(--accent); --yellow:var(--gold);
+  --rule:var(--line); --paper-2:var(--surface-2); --font-body:var(--font-sans);
+  --font-display:var(--font-serif); --chalk-dim:var(--side-ink-dim);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-serif);min-height:100vh;}
+a{color:var(--accent);}
+button{font-family:var(--font-sans);}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important;}}
+
+#app{display:block;min-height:100vh;}
+@media(min-width:860px){#app{display:grid;grid-template-columns:236px 1fr;align-items:start;}}
+
+#sidebar{background:var(--side-bg);color:var(--side-ink);padding:20px 16px;}
+@media(min-width:860px){#sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;}}
+.brand{font-family:var(--font-serif);font-size:1.2rem;color:#fff;letter-spacing:.01em;}
+.brand small{display:block;font-family:var(--font-sans);font-size:.62rem;color:var(--side-ink-dim);letter-spacing:.07em;text-transform:uppercase;margin-top:3px;}
+#countdown{font-family:var(--font-sans);font-size:.74rem;color:var(--gold);margin-top:10px;}
+
+nav{display:flex;flex-direction:column;gap:1px;margin-top:20px;}
+@media(max-width:859px){nav{flex-direction:row;overflow-x:auto;margin-top:12px;gap:2px;-webkit-overflow-scrolling:touch;}}
+nav button{
+  background:transparent;border:none;color:var(--side-ink-dim);text-align:left;
+  padding:9px 10px;font-size:.86rem;font-family:var(--font-sans);cursor:pointer;
+  border-radius:var(--radius);border-left:3px solid transparent;white-space:nowrap;
+}
+nav button:hover{color:var(--side-ink);background:rgba(255,255,255,.05);}
+nav button[aria-current="true"]{color:#fff;background:var(--side-active);border-left-color:var(--gold);}
+
+#sidebarFooter{margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font-size:.68rem;color:var(--side-ink-dim);font-family:var(--font-sans);}
+#sidebarFooter button{background:none;border:none;color:var(--side-ink-dim);text-decoration:underline;cursor:pointer;font-size:.68rem;padding:0;font-family:var(--font-sans);}
+
+main{max-width:760px;margin:0 auto;padding:32px 24px 70px;}
+.badge-slice{display:inline-block;background:rgba(30,78,140,.08);color:var(--accent);border:1px solid rgba(30,78,140,.25);border-radius:var(--radius);font-family:var(--font-sans);font-size:.68rem;padding:3px 9px;margin-bottom:16px;}
+
+/* Dokumentkarte — ersetzt die frühere Papierblatt-Metapher */
+.blatt{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;margin-bottom:16px;}
+.blatt-2{background:var(--surface-2);}
+.blatt h2,.blatt h3{font-family:var(--font-serif);margin-top:0;font-weight:600;}
+.blatt h2{font-size:1.35rem;}
+.blatt h3{font-size:1.05rem;margin-bottom:8px;}
+
+/* Nummerierte Umgebungen — dem echten Skript entlehnt statt einer erfundenen Metapher */
+.env{border-left:3px solid var(--accent);background:var(--surface-2);padding:10px 14px;margin:12px 0;border-radius:0 var(--radius) var(--radius) 0;}
+.env-label{font-family:var(--font-sans);font-weight:700;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);display:block;margin-bottom:3px;}
+.env.satz{border-left-color:var(--accent-2);} .env.satz .env-label{color:var(--accent-2);}
+.env.merksatz{border-left-color:var(--gold);background:rgba(150,106,30,.06);} .env.merksatz .env-label{color:var(--gold);}
+.env.achtung{border-left-color:var(--warn);background:rgba(156,74,59,.06);} .env.achtung .env-label{color:var(--warn);}
+.env.beispiel{border-left-color:var(--ink-soft);background:var(--surface-2);} .env.beispiel .env-label{color:var(--ink-soft);}
+.env.beispiel summary{cursor:pointer;font-family:var(--font-sans);font-size:.8rem;color:var(--accent);margin-top:4px;}
+.env.beispiel summary:hover{text-decoration:underline;}
+
+/* ---- Dunkles Farbschema ---- */
+[data-theme="dark"]{
+  --bg:#11151A; --surface:#191F26; --surface-2:#20272F;
+  --ink:#E2E7EB; --ink-soft:#98A3AD;
+  --line:#2B343D;
+  --side-bg:#0C1116; --side-ink:#C2CCD5; --side-ink-dim:#76828C; --side-active:#1D2C3A;
+  --accent:#79ADDD; --accent-2:#71C0A6; --warn:#DB8E7E; --good:#82C193; --gold:#D6AC55;
+}
+[data-theme="dark"] .env.merksatz{background:rgba(214,172,85,.09);}
+[data-theme="dark"] .env.achtung{background:rgba(219,142,126,.09);}
+[data-theme="dark"] .mc-option.chosen-right{background:rgba(130,193,147,.14);}
+[data-theme="dark"] .mc-option.chosen-wrong{background:rgba(219,142,126,.14);}
+[data-theme="dark"] .hint-box{background:rgba(214,172,85,.1);}
+[data-theme="dark"] .badge-slice{background:rgba(121,173,221,.12);border-color:rgba(121,173,221,.3);}
+
+#themeToggle{
+  background:transparent;border:1px solid rgba(255,255,255,.18);color:var(--side-ink-dim);
+  border-radius:var(--radius);padding:6px 10px;font-size:.72rem;font-family:var(--font-sans);
+  cursor:pointer;margin-top:12px;width:100%;text-align:left;
+}
+#themeToggle:hover{color:#fff;border-color:rgba(255,255,255,.35);}
+
+.eyebrow{font-family:var(--font-sans);font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);}
+.tag{display:inline-block;font-family:var(--font-mono);font-size:.65rem;background:rgba(30,78,140,.08);color:var(--accent);border:1px solid rgba(30,78,140,.22);border-radius:var(--radius);padding:2px 6px;margin:0 4px 4px 0;}
+.tag.warn{background:rgba(156,74,59,.08);color:var(--warn);border-color:rgba(156,74,59,.25);}
+.tag.good{background:rgba(60,110,74,.1);color:var(--good);border-color:rgba(60,110,74,.25);}
+
+hr.rule{border:none;border-top:1px solid var(--line);margin:16px 0;}
+
+.btn{font-family:var(--font-sans);font-size:.85rem;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);padding:9px 16px;cursor:pointer;}
+.btn:hover{filter:brightness(1.12);}
+.btn.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent);}
+.btn.ghost{background:transparent;color:var(--ink-soft);border:1px solid var(--line);}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+
+textarea,input[type=text],select{width:100%;font-family:var(--font-mono);font-size:.88rem;border:1px solid var(--line);border-radius:var(--radius);padding:10px;background:var(--surface);color:var(--ink);}
+textarea{min-height:110px;resize:vertical;}
+
+.mc-option{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;cursor:pointer;color:var(--ink);font-family:var(--font-serif);}
+.mc-option:hover{border-color:var(--accent);}
+.mc-option.chosen-right{border-color:var(--good);background:rgba(60,110,74,.08);}
+.mc-option.chosen-wrong{border-color:var(--warn);background:rgba(156,74,59,.08);}
+.mc-option.reveal-right{border-color:var(--good);}
+.mc-option:disabled{cursor:default;}
+
+.progress-outer{background:var(--line);border-radius:var(--radius);height:7px;overflow:hidden;}
+.progress-inner{height:100%;background:var(--accent-2);}
+
+.grid{display:grid;gap:14px;}
+@media(min-width:640px){.grid.cols-2{grid-template-columns:1fr 1fr;}}
+@media(min-width:760px){.grid.cols-3{grid-template-columns:1fr 1fr 1fr;}}
+
+.hint-box{background:rgba(150,106,30,.07);border-left:3px solid var(--gold);padding:8px 12px;margin-top:10px;border-radius:0 var(--radius) var(--radius) 0;font-family:var(--font-serif);}
+.rubrik-row{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);}
+.rubrik-row:last-child{border-bottom:none;}
+.rubrik-row input{margin-top:3px;}
+
+.empty{color:var(--ink-soft);font-style:italic;padding:30px 10px;text-align:center;font-family:var(--font-serif);}
+.small{font-size:.78rem;color:var(--ink-soft);font-family:var(--font-sans);}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">Analysis I &amp; II<small>Prüfungstrainer · Ziltener HS25/FS26</small></div>
+    <div id="countdown"></div>
+    <nav id="nav"></nav>
+    <button id="themeToggle" type="button">◐ Dunkles Design</button>
+    <div id="sidebarFooter">
+      Fortschritt wird lokal in diesem Browser gespeichert (getrennt je Gerät).<br>
+      <span style="opacity:.8">KI-Bewertung und Frag-Modus laufen nur im Claude-Artefakt.</span><br>
+      <button id="resetBtn" type="button">Daten zurücksetzen</button>
+    </div>
+  </aside>
+  <main id="main" aria-live="polite"></main>
+</div>
+
+<script>
+/* ============================================================
+   1. UTIL
+   ============================================================ */
+function mulberry32(seed){
+  return function(){
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function cyrb53(str, seed){
+  seed = seed || 0;
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0, ch; i < str.length; i++){
+    ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)) >>> 0;
+}
+function rngFromString(str){ return mulberry32(cyrb53(str)); }
+function rngInt(rng, min, max){ return min + Math.floor(rng() * (max - min + 1)); }
+function rngPick(rng, arr){ return arr[Math.floor(rng() * arr.length)]; }
+function todaySeedPart(){ return new Date().toISOString().slice(0,10); }
+
+function renderMathIn(el){
+  if (window.renderMathInElement){
+    try{
+      renderMathInElement(el, {
+        delimiters: [
+          {left:"$$", right:"$$", display:true},
+          {left:"$", right:"$", display:false},
+          {left:"\\(", right:"\\)", display:false},
+          {left:"\\[", right:"\\]", display:true}
+        ],
+        throwOnError:false
+      });
+    }catch(e){ console.warn('KaTeX render fehlgeschlagen', e); }
+  }
+}
+function esc(s){
+  return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+}
+// Sicherer Mini-Markdown-Renderer für KI-Antworten im Frag-Modus: escaped IMMER zuerst
+// (kein XSS-Risiko), erkennt danach nur eine kleine, kontrollierte Teilmenge von Markdown,
+// damit rohe "##"/"**"/">"-Zeichen nie unverarbeitet angezeigt werden.
+function mdLite(raw){
+  const lines = esc(raw).split('\n');
+  let html = '', inList = false;
+  for (let line of lines){
+    line = line.replace(/^#{1,6}\s*/, '');           // Überschriften -> normale Zeile
+    line = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    line = line.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+    if (/^&gt;\s?/.test(line)){
+      html += `<div class="env"><span class="env-label">Vorschlag</span>${line.replace(/^&gt;\s?/,'')}</div>`;
+      continue;
+    }
+    if (/^[-*]\s/.test(line)){
+      if (!inList){ html += '<ul style="margin:6px 0;padding-left:20px">'; inList = true; }
+      html += `<li>${line.replace(/^[-*]\s/,'')}</li>`;
+      continue;
+    }
+    if (inList){ html += '</ul>'; inList = false; }
+    if (line.trim() === ''){ html += '<br>'; } else { html += `<p style="margin:6px 0">${line}</p>`; }
+  }
+  if (inList) html += '</ul>';
+  return html;
+}
+function fmtSec(sec){
+  sec = Math.max(0, Math.round(sec));
+  const m = Math.floor(sec/60), s = sec%60;
+  return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+/* ============================================================
+   2. STORE
+   ============================================================ */
+const state = {
+  loading: true,
+  view: 'dashboard',
+  topicId: null,
+  training: null,   // {queue, idx, hintLevel, result}
+  exam: null,        // {seed, items, idx, answers, startedAt, endsAt, submitted, timerHandle}
+  profile: null,     // {topicMastery, erstelltAm}
+  fehler: [],
+  zf: { chosen: {} },
+  fragenHistorie: []
+};
+
+function setState(patch){
+  Object.assign(state, patch);
+  render();
+}
+
+/* ============================================================
+   3. PERSIST  (localStorage — statische Version für GitHub Pages)
+   ============================================================ */
+function defaultProfile(){ return { topicMastery: {}, erstelltAm: Date.now() }; }
+
+async function loadAll(){
+  state.profile = await safeGet('profil:v1', defaultProfile());
+  state.fehler  = await safeGet('fehler:v1', []);
+  state.zf      = await safeGet('zf:v1', { chosen: {} });
+  state.fragenHistorie = await safeGet('fragen:v1', []);
+}
+/* Statische Version (GitHub Pages): localStorage statt window.storage.
+   window.storage gibt es nur innerhalb von Claude; localStorage ist der
+   Browser-eigene Speicher und funktioniert auf jeder normalen Website.
+   Daten bleiben im Browser dieses Geräts — Handy und Laptop führen also
+   getrennte Fortschritte. */
+let storageOk = true;
+const memFallback = {};
+const KI_VERFUEGBAR = false;   // ohne Anthropic-Zugang keine KI-Bewertung
+
+async function safeGet(key, fallback){
+  try{
+    const raw = window.localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  }catch(e){
+    return memFallback[key] !== undefined ? memFallback[key] : fallback;
+  }
+}
+async function safeSet(key, value){
+  memFallback[key] = value;
+  try{
+    window.localStorage.setItem(key, JSON.stringify(value));
+  }catch(e){
+    // z. B. privater Modus oder voller Speicher
+    if (storageOk){ storageOk = false; render(); }
+  }
+}
+function saveProfile(){ safeSet('profil:v1', state.profile); }
+function saveFehler(){ safeSet('fehler:v1', state.fehler); }
+function saveZf(){ safeSet('zf:v1', state.zf); }
+function saveFragen(){ safeSet('fragen:v1', state.fragenHistorie); }
+
+function updateMastery(topicId, subskills, correctFraction){
+  const tm = state.profile.topicMastery;
+  if (!tm[topicId]) tm[topicId] = { versuche:0, ema:0, subskills:{} };
+  const t = tm[topicId];
+  t.versuche += 1;
+  t.ema = t.ema*0.7 + correctFraction*0.3;
+  (subskills||[]).forEach(sk => {
+    if (!t.subskills[sk]) t.subskills[sk] = { versuche:0, ema:0 };
+    t.subskills[sk].versuche += 1;
+    t.subskills[sk].ema = t.subskills[sk].ema*0.7 + correctFraction*0.3;
+  });
+  saveProfile();
+}
+function logFehler(entry){
+  state.fehler.unshift(Object.assign({ ts: Date.now() }, entry));
+  if (state.fehler.length > 500) state.fehler.length = 500;
+  saveFehler();
+}
+
+/* ============================================================
+   4. GRADER — drei Stufen
+   ============================================================ */
+const FEHLERTYPEN = ['notation','vorzeichen','sonderfall','satzwahl','parametrisierung','ansatz','verallgemeinerung','konzept'];
+
+function normalizeAntwort(s){
+  return String(s||'')
+    .replace(/\\dfrac/g,'\\frac')
+    .replace(/\*\*/g,'^')
+    .replace(/\s+/g,'')
+    .toLowerCase();
+}
+
+// Tier 1: MC — exakter Abgleich
+function tier1MC(aufgabeInst, gewaehlteId){
+  return gewaehlteId === aufgabeInst.korrekt;
+}
+
+// Tier 1: kurz — numerischer Abgleich via mathjs, mit Toleranz
+function tier1Kurz(aufgabeInst, antwortText){
+  if (typeof window.math === 'undefined' || aufgabeInst.erwartetWert === undefined){
+    return { pruefbar:false };
+  }
+  try{
+    const val = window.math.evaluate(antwortText);
+    const num = (typeof val === 'object' && val.re !== undefined) ? val.re : Number(val);
+    if (Number.isNaN(num)) return { pruefbar:false };
+    const ok = Math.abs(num - aufgabeInst.erwartetWert) < 1e-6;
+    return { pruefbar:true, korrekt: ok };
+  }catch(e){
+    return { pruefbar:false };
+  }
+}
+
+// Tier 2: KI-Bewertung für Freitext
+async function tier2KI(aufgabe, aufgabeInst, antwortText){
+  const prompt =
+`Du bewertest eine Freitextantwort einer ETH-Prüfungsvorbereitung (Analysis I/II, D-ITET).
+Aufgabe (LaTeX): ${aufgabeInst.frage}
+Musterlösung (LaTeX): ${aufgabeInst.loesung}
+Rubrik: ${JSON.stringify(aufgabeInst.rubrik)}
+Antwort des Studenten:
+"""
+${antwortText}
+"""
+Bewerte die Antwort gegen die Rubrik. Sei fair bei mathematisch äquivalenten, aber anders geschriebenen Lösungen.
+Antworte AUSSCHLIESSLICH mit JSON, ohne Markdown-Codezäune, ohne Text davor oder danach:
+{"punkte": <Zahl>, "maxPunkte": <Zahl>, "rubrik":[{"kriterium":"...", "erreicht": true|false, "kommentar":"..."}], "fehlerTyp": "<eines von ${FEHLERTYPEN.join(', ')} oder null>", "korrekturregel": "<kurzer konkreter Satz oder null>"}`;
+
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1000,
+      messages: [{ role:"user", content: prompt }]
+    })
+  });
+  if (!resp.ok) throw new Error('API-Fehler ' + resp.status);
+  const data = await resp.json();
+  const text = (data.content||[]).map(b => b.text || '').join('');
+  const clean = text.replace(/```json|```/g,'').trim();
+  return JSON.parse(clean);
+}
+
+// Tier 2: Frag-Modus — freie Fragen ausserhalb der Aufgaben, grounded auf dem
+// bereits aufbereiteten Lernkarten-Material (nicht auf einer Live-Suche in den PDFs!)
+async function tier2Frage(topicId, frage){
+  const topic = topicId ? topicById(topicId) : null;
+  const kontext = topic
+    ? `Der Student fragt im Kontext des Themas "${topic.titel}". Bereits erarbeitetes Material zu diesem Thema (primäre Grundlage deiner Antwort):
+Intuition: ${topic.lernkarte.intuition.replace(/<[^>]+>/g,'')}
+Methode: ${topic.lernkarte.methode.join(' ').replace(/<[^>]+>/g,'')}
+Häufige Fehler: ${topic.lernkarte.haeufigeFehler.map(f=>f.fehler+' — '+f.korrekturregel).join(' | ')}
+Quellen: ${topic.quellen.join(', ')}`
+    : `Der Student stellt eine allgemeine Frage ohne bestimmtes Thema. Im Trainer bereits behandelte Themen: ${TOPICS.map(t=>t.titel).join(', ')}.`;
+
+  const prompt = `Du bist Tutor für die ETH-Prüfungsvorbereitung Analysis I & II (D-ITET, Dr. F. Ziltener, HS25/FS26).
+${kontext}
+
+Frage des Studenten: "${frage}"
+
+Antworte auf Deutsch, mit korrektem LaTeX ($...$). Schreibe in normalen Absätzen ohne Markdown-Überschriften (kein ##); für Betonung reicht **fett**, sparsam eingesetzt. Bei einer Konzeptfrage: erst Intuition, dann allgemeine Methode, dann ein kurzer Hinweis — keine vollständige Lösung eines konkreten Rechenbeispiels, ausser explizit verlangt. Bleib strikt im Rahmen von Analysis I & II (ETH); weise bei Fragen ausserhalb klar darauf hin. Kurz und konkret (max. ca. 150 Wörter, ausser mehr ist explizit verlangt). Wenn deine Antwort über das oben gegebene Material hinausgeht (allgemeines Wissen statt der bereitgestellten Quellen), weise das kurz an einer Stelle aus.`;
+
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1000,
+      messages: [{ role:"user", content: prompt }]
+    })
+  });
+  if (!resp.ok) throw new Error('API-Fehler ' + resp.status);
+  const data = await resp.json();
+  return (data.content||[]).map(b => b.text || '').join('').trim();
+}
+
+/* ============================================================
+   5. DATA — TOPICS  (Stage 2/3/4)
+   ============================================================ */
+const TOPICS = [
+  {
+    id: 'extrema-hesse',
+    kurs: 'A2',
+    titel: 'Lokale Extremstellen & Hesse-Matrix',
+    prioritaet: 2,
+    subskills: ['kritische-punkte','hesse-matrix','satzwahl','definitheit'],
+    lernkarte: {
+      intuition: 'Die Hesse-Matrix beschreibt, wie sich $f$ in der Nähe eines kritischen Punkts krümmt — eine quadratische Näherung 2. Ordnung (Taylor). Positiv definit = die Funktion krümmt sich in *jede* Richtung nach oben (wie eine Schüssel → Minimum). Negativ definit = überall nach unten (Kuppel → Maximum). Indefinit = in eine Richtung hoch, in eine andere runter (Sattel, wie ein Pass zwischen zwei Bergen).',
+      methode: [
+        'Kritische Punkte finden: $\\nabla f(x,y) = 0$ lösen.',
+        'Hesse-Matrix aufstellen: $H = \\begin{pmatrix} f_{xx} & f_{xy} \\\\ f_{xy} & f_{yy} \\end{pmatrix}$.',
+        'An jedem kritischen Punkt $\\det(H)$ und $f_{xx}$ auswerten.',
+        'Klassifizieren: $\\det H>0, f_{xx}>0 \\Rightarrow$ Minimum; $\\det H>0, f_{xx}<0 \\Rightarrow$ Maximum; $\\det H<0 \\Rightarrow$ Sattelpunkt; $\\det H=0 \\Rightarrow$ Kriterium versagt.'
+      ],
+      haeufigeFehler: [
+        { fehler:'Bedeutung von $C^k$ unklar', korrekturregel:'$C^k$ = $k$-mal stetig differenzierbar. Für das Hesse-Kriterium reicht $C^2$ (gemischte Ableitungen existieren & sind stetig ⇒ Satz von Schwarz, $H$ symmetrisch).' },
+        { fehler:'Klassifikations-Satz ohne Begründung angewendet', korrekturregel:'Immer explizit hinschreiben: zuerst „$\\nabla f = 0$" prüfen, dann $\\det H$ und $f_{xx}$ konkret nennen, erst dann klassifizieren.' },
+        { fehler:'$\\det(H)=0$ als „kein Extremum" gelesen', korrekturregel:'$\\det(H)=0$ heisst nur: das Kriterium versagt — nicht, dass kein Extremum vorliegt. Höhere Ordnung oder direkte Untersuchung nötig.' }
+      ],
+      zfZeile: 'Extrema: $\\nabla f=0$; $\\det H>0,f_{xx}>0\\Rightarrow$Min; $\\det H>0,f_{xx}<0\\Rightarrow$Max; $\\det H<0\\Rightarrow$Sattel; $\\det H=0\\Rightarrow$?'
+    },
+    quellen: ['Schwachstellen-Analyse Punkt 7', 'Serie 10.10 (positive Definitheit)', 'Ziltener-Skript: Kapitel zu lokalen Extremstellen']
+  },
+
+  {
+    id: 'integralsaetze',
+    kurs: 'A2',
+    titel: 'Integralsätze: Green, Stokes, Gauss',
+    prioritaet: 1,
+    subskills: ['satzwahl','orientierung','parametrisierung','notation'],
+    lernkarte: {
+      intuition: 'Alle drei Sätze sagen dasselbe: <em>Was im Inneren passiert, ist schon am Rand ablesbar.</em> Zerlege das Gebiet in winzige Zellen — an jeder inneren Trennwand treffen sich zwei Nachbarzellen mit entgegengesetzter Orientierung und löschen sich weg. Übrig bleibt nur der äussere Rand. Deshalb ist ein Gebietsintegral über eine Ableitung (Rotation, Divergenz) gleich einem Randintegral über das Feld selbst.<br><br><strong>Green</strong> (Ebene): Zirkulation um eine geschlossene Kurve = Integral der Rotation über die eingeschlossene Fläche.<br><strong>Gauss</strong> (Divergenz): Netto-Ausfluss durch eine geschlossene Fläche = Integral von $\\operatorname{div}F$ über das Volumen.<br><strong>Stokes</strong>: Zirkulation um die Randkurve einer Fläche = Fluss von $\\operatorname{rot}F$ durch die Fläche. Green ist der Spezialfall von Stokes für eine flache Fläche in der Ebene.',
+      methode: [
+        '<strong>Welcher Satz?</strong> Geschlossene Kurve berandet ebenes Gebiet → Green. Geschlossene Fläche berandet Volumen → Gauss. Fläche im $\\mathbb{R}^3$ mit Randkurve → Stokes.',
+        '<strong>Voraussetzungen prüfen:</strong> $F$ muss $C^1$ sein auf einer offenen Menge, die das <em>ganze</em> Gebiet enthält. Singularität im Inneren ⇒ Satz nicht direkt anwendbar.',
+        '<strong>Orientierung festlegen:</strong> Green/Stokes — Rand so durchlaufen, dass das Gebiet <em>links</em> liegt (Rechte-Hand-Regel bzgl. $n$). Gauss — Normale zeigt nach <em>aussen</em>.',
+        '<strong>Richtung wählen:</strong> Rechne die einfachere Seite. Kompliziertes Kurvenintegral → in Flächenintegral umwandeln (oder umgekehrt).',
+        '<strong>Parametrisieren und rechnen:</strong> erst jetzt konkret werden.'
+      ],
+      haeufigeFehler: [
+        { fehler:'Orientierung/Vorzeichen falsch', korrekturregel:'Immer eine Skizze mit Normalenvektor machen. Stokes: Daumen längs $n$, Finger geben die Durchlaufrichtung des Randes. Bei Gauss: $n$ zeigt <em>immer</em> nach aussen.' },
+        { fehler:'$ds$, $d\\vec{s}$, $dS$, $d\\vec{S}$ verwechselt', korrekturregel:'Frage dich: ist mein Integrand skalar oder vektoriell? $ds$ = Bogenlänge (skalar), $d\\vec{s}=\\gamma\'(t)\\,dt$ (vektoriell), $dS$ = Flächenelement (skalar), $d\\vec{S}=n\\,dS$ (vektoriell).' },
+        { fehler:'Green angewendet, obwohl $F$ im Gebiet eine Singularität hat', korrekturregel:'Vor dem Anwenden: Nenner auf Nullstellen prüfen. Liegt eine Singularität drin, kleinen Kreis herausschneiden und beide Ränder berücksichtigen.' },
+        { fehler:'$\\operatorname{rot}$ und $\\operatorname{div}$ vertauscht', korrekturregel:'$\\operatorname{div}$ macht aus Vektorfeld eine Zahl (Quellstärke), $\\operatorname{rot}$ macht aus Vektorfeld ein Vektorfeld (Wirbelstärke). Gauss braucht div, Stokes braucht rot.' }
+      ],
+      zfZeile: 'Green $\\oint_{\\partial D}P\\,dx+Q\\,dy=\\iint_D(Q_x-P_y)\\,dA$; Gauss $\\oiint_{\\partial V}F\\cdot n\\,dS=\\iiint_V\\operatorname{div}F\\,dV$; Stokes $\\oint_{\\partial S}F\\cdot d\\vec s=\\iint_S\\operatorname{rot}F\\cdot n\\,dS$; Rand positiv, $n$ aussen'
+    },
+    quellen: ['Schwachstellen-Analyse: grösste Lücke', 'Serie 9', 'Ziltener-Skript: Integralsätze']
+  },
+
+  {
+    id: 'tangentialraum',
+    kurs: 'A2',
+    titel: 'Untermannigfaltigkeiten & Tangentialräume',
+    prioritaet: 1,
+    subskills: ['regularitaet','kern-jacobi','sonderfall','notation'],
+    lernkarte: {
+      intuition: 'Eine Untermannigfaltigkeit $M=\\{x: g(x)=0\\}$ ist eine „gekrümmte Fläche" im $\\mathbb{R}^n$. Der Tangentialraum $T_pM$ ist ihre <em>beste lineare Näherung</em> in $p$: die Menge aller Geschwindigkeitsvektoren von Kurven, die in $M$ durch $p$ laufen.<br><br>Der Schlüssel: $T_pM=\\ker Dg(p)$. Warum? Läuft eine Kurve in $M$, so ist $g(\\gamma(t))=0$ konstant; ableiten mit der Kettenregel gibt $Dg(p)\\cdot\\gamma\'(0)=0$. Also sind die Tangentialvektoren genau die Richtungen, in denen sich $g$ <em>in erster Ordnung nicht ändert</em>. Geometrisch: $\\nabla g_i(p)$ stehen senkrecht auf $M$, und $T_pM$ ist ihr orthogonales Komplement.',
+      methode: [
+        '$M$ als Niveaumenge schreiben: $M=\\{x\\in\\mathbb{R}^n : g(x)=0\\}$ mit $g:\\mathbb{R}^n\\to\\mathbb{R}^m$, $g\\in C^1$.',
+        '<strong>Regularität prüfen</strong> (der Schritt, der am häufigsten vergessen wird): $\\operatorname{rang}Dg(p)=m$, d. h. die $m$ Gradienten sind linear unabhängig. Nur dann ist $M$ nahe $p$ eine UMF.',
+        'Dimension ablesen: $\\dim M=n-m$.',
+        '$T_pM=\\ker Dg(p)=\\{v\\in\\mathbb{R}^n : Dg(p)v=0\\}$ — ein lineares Gleichungssystem lösen.',
+        'Basis von $T_pM$ angeben; affine Tangentialebene ist $p+T_pM$.'
+      ],
+      haeufigeFehler: [
+        { fehler:'Regularitätsbedingung nicht geprüft', korrekturregel:'Nie „$M$ ist eine UMF" behaupten, ohne $\\operatorname{rang}Dg(p)=m$ konkret nachgerechnet zu haben. Das ist oft ein eigener Punkt in der Bewertung.' },
+        { fehler:'Tangentialraum mit Tangentialebene verwechselt', korrekturregel:'$T_pM$ ist ein Untervektorraum (enthält $0$). Die Ebene, die du zeichnest, ist der affine Raum $p+T_pM$.' },
+        { fehler:'Beim Lösen von $Dg(p)v=0$ durch eine Koordinate geteilt, die $0$ sein kann', korrekturregel:'Vor dem Dividieren immer fragen: kann dieser Ausdruck verschwinden? Falls ja, Fallunterscheidung machen — genau hier verlierst du erfahrungsgemäss Punkte.' },
+        { fehler:'$C^k$ unklar', korrekturregel:'$C^k$ = $k$-mal stetig differenzierbar. Für UMF/Tangentialraum reicht $C^1$.' }
+      ],
+      zfZeile: '$M=\\{g=0\\}$, $g\\in C^1$, $\\operatorname{rang}Dg(p)=m$ ⇒ UMF der Dim. $n-m$; $T_pM=\\ker Dg(p)=(\\operatorname{span}\\nabla g_i)^\\perp$; Tangentialebene $=p+T_pM$'
+    },
+    quellen: ['Schwachstellen-Analyse: Tangentialräume + Sonderfälle', 'Serie 8', 'Ziltener-Skript: Untermannigfaltigkeiten']
+  },
+
+  {
+    id: 'transformationsformel',
+    kurs: 'A2',
+    titel: 'Transformationsformel & Wahl von ψ',
+    prioritaet: 1,
+    subskills: ['gebiet-erkennen','jacobi-determinante','grenzen','notation'],
+    lernkarte: {
+      intuition: 'Eine Substitution verzerrt Volumen. Die Jacobi-Determinante $|\\det D\\psi|$ ist <em>genau</em> der lokale Volumenverzerrungsfaktor: ein kleiner Würfel $du$ wird auf ein Parallelepiped mit Volumen $|\\det D\\psi|\\,du$ abgebildet.<br><br>Der entscheidende Denkfehler, den fast alle machen: man wählt $\\psi$, um den <em>Integranden</em> zu vereinfachen. Richtig ist: man wählt $\\psi$, um das <em>Gebiet</em> zu vereinfachen — aus einem Kreis soll ein Rechteck werden. Ein hässlicherer Integrand ist ein fairer Preis für konstante Integrationsgrenzen.',
+      methode: [
+        '<strong>Zuerst das Gebiet ansehen, nicht den Integranden.</strong> Kreis/Kreisring → Polar. Zylinder → Zylinder. Kugel → Kugel. Parallelogramm/Ellipse → lineare Abbildung.',
+        '$\\psi:U\\to V$ festlegen: bijektiv, $C^1$, $\\det D\\psi\\neq0$ (Ränder/Nullmengen dürfen ausgenommen werden).',
+        '$\\det D\\psi$ berechnen. Standard: Polar $r$; Zylinder $r$; Kugel $r^2\\sin\\theta$.',
+        'Formel anwenden: $\\int_V f(x)\\,dx=\\int_U f(\\psi(u))\\,|\\det D\\psi(u)|\\,du$.',
+        'Neue Grenzen bestimmen — im Idealfall konstant, also ein Rechteck in $u$.'
+      ],
+      haeufigeFehler: [
+        { fehler:'$\\psi$ nach dem Integranden statt nach dem Gebiet gewählt', korrekturregel:'Erst das Gebiet zeichnen. Frage: welche Substitution macht daraus ein Rechteck? Das ist deine Wahl von $\\psi$.' },
+        { fehler:'$|\\det D\\psi|$ vergessen oder falsch herum', korrekturregel:'Der Faktor kommt <em>immer</em> dazu (nie dividieren) und gehört zur Abbildung, die in die <em>ursprünglichen</em> Variablen hinein geht.' },
+        { fehler:'Betragsstriche weggelassen', korrekturregel:'Es steht $|\\det D\\psi|$, nicht $\\det D\\psi$. Bei orientierungsumkehrenden Abbildungen wäre das Ergebnis sonst negativ.' },
+        { fehler:'Bei Kugelkoordinaten $r^2\\sin\\theta$ mit $r\\sin\\theta$ verwechselt', korrekturregel:'Merksatz: Dimension. Im $\\mathbb{R}^3$ braucht es $r^2$ (Fläche×Radius), im $\\mathbb{R}^2$ nur $r$.' }
+      ],
+      zfZeile: '$\\int_V f\\,dx=\\int_U f(\\psi(u))|\\det D\\psi|\\,du$; polar $|J|=r$; zylind. $|J|=r$; kugel $|J|=r^2\\sin\\theta$; $\\psi$ nach <em>Gebiet</em> wählen, nicht nach Integrand'
+    },
+    quellen: ['Schwachstellen-Analyse: Substitution & Wahl von ψ', 'Serie 7', 'Ziltener-Skript: Transformationsformel']
+  },
+
+  {
+    id: 'system-uau',
+    kurs: 'A2',
+    titel: 'Lineare DGL-Systeme U′ = AU',
+    prioritaet: 1,
+    subskills: ['eigenwerte','eigenvektoren','komplexe-faelle','notation'],
+    lernkarte: {
+      intuition: '$U\'=AU$ heisst: die Geschwindigkeit ist eine lineare Funktion der Position. Zeigt $U$ zufällig genau in Richtung eines Eigenvektors $v$, dann ist $AU=\\lambda U$ — die Bewegung bleibt auf dieser Geraden und skaliert nur, also $e^{\\lambda t}v$.<br><br>Diagonalisieren heisst deshalb nichts anderes als: <em>Koordinaten finden, in denen das System in unabhängige skalare DGL zerfällt.</em> Jede Eigenrichtung ist eine eigene eindimensionale Welt mit ihrem eigenen Wachstum $e^{\\lambda t}$; die allgemeine Lösung ist die Überlagerung.',
+      methode: [
+        'Charakteristisches Polynom: $\\det(A-\\lambda I)=0$ → Eigenwerte $\\lambda_i$.',
+        '<strong>Sofort kontrollieren:</strong> $\\sum\\lambda_i=\\operatorname{tr}A$ und $\\prod\\lambda_i=\\det A$. Stimmt das nicht, hast du dich verrechnet — bevor du weiterrechnest.',
+        'Zu jedem $\\lambda$: Eigenvektor $v$ aus $\\ker(A-\\lambda I)$.',
+        '$n$ verschiedene Eigenwerte ⇒ $U(t)=\\sum c_i e^{\\lambda_i t}v_i$.',
+        'Komplex $\\lambda=\\alpha\\pm i\\beta$ ⇒ reelle Lösungen $e^{\\alpha t}(\\cos\\beta t\\,,\\,\\sin\\beta t)$-Kombinationen aus Real-/Imaginärteil.',
+        'Doppelter $\\lambda$ mit zu kleinem Eigenraum ⇒ Hauptvektor: $(A-\\lambda I)w=v$, Lösung $(v\\,t+w)e^{\\lambda t}$.',
+        'Anfangsbedingung $U(0)=U_0$ einsetzen und $c_i$ bestimmen.'
+      ],
+      haeufigeFehler: [
+        { fehler:'Vorzeichenfehler im charakteristischen Polynom', korrekturregel:'Immer die Kontrolle $\\sum\\lambda_i=\\operatorname{tr}A$, $\\prod\\lambda_i=\\det A$ durchführen. Kostet zehn Sekunden und fängt fast jeden Rechenfehler ab.' },
+        { fehler:'$U$ und $U\'$ (bzw. $\\dot U$) notationsmässig durcheinander', korrekturregel:'$U$ ist der gesuchte Vektor <em>von Funktionen</em>, $U\'$ dessen komponentenweise Ableitung nach $t$. Schreib beide einmal ausgeschrieben hin, dann ist es eindeutig.' },
+        { fehler:'Defekten Fall (doppelter EW, ein Eigenvektor) übersehen', korrekturregel:'Nach dem Finden eines doppelten $\\lambda$: Dimension von $\\ker(A-\\lambda I)$ bestimmen. Ist sie $1$ statt $2$, brauchst du den Hauptvektor.' },
+        { fehler:'Bei komplexen Eigenwerten komplexe Lösung stehen gelassen', korrekturregel:'Ist eine reelle Lösung gefragt, Real- und Imaginärteil <em>einer</em> komplexen Lösung nehmen — nicht beide konjugierten separat.' }
+      ],
+      zfZeile: '$U\'=AU$: $\\det(A-\\lambda I)=0$; Kontrolle $\\sum\\lambda=\\operatorname{tr}A$, $\\prod\\lambda=\\det A$; einfach: $\\sum c_ie^{\\lambda_it}v_i$; $\\lambda=\\alpha\\pm i\\beta$: $e^{\\alpha t}(\\cos,\\sin)$; defekt: $(vt+w)e^{\\lambda t}$, $(A-\\lambda I)w=v$'
+    },
+    quellen: ['Schwachstellen-Analyse: U′=AU, Vorzeichen im char. Polynom', 'Serie 11', 'Ziltener-Skript: lineare Systeme']
+  },
+
+  {
+    id: 'taylor-mehrdim',
+    kurs: 'A2',
+    titel: 'Taylorentwicklung in mehreren Variablen',
+    prioritaet: 2,
+    subskills: ['ordnung-2','allgemeines-k','multiindex','verallgemeinerung'],
+    lernkarte: {
+      intuition: 'Dieselbe Idee wie in 1D: eine Funktion lokal durch ein Polynom ersetzen. Neu ist nur die <em>Buchhaltung</em>. In 1D gibt es zu jeder Ordnung $k$ genau eine Ableitung; in $n$ Variablen gibt es zu Ordnung $k$ viele gemischte Ableitungen, und der Multiindex $\\alpha$ ist nur die Notation, die sie alle durchnummeriert.<br><br>Ordnung 2 ist der Fall, den du praktisch immer brauchst: $\\nabla f$ ist die Steigung, $H$ die Krümmung — genau die Bausteine der Extremwertklassifikation.',
+      methode: [
+        'Ordnung 0/1: $f(x_0+h)\\approx f(x_0)+\\nabla f(x_0)\\cdot h$.',
+        'Ordnung 2 (der Arbeitsfall): $f(x_0+h)=f(x_0)+\\nabla f(x_0)\\cdot h+\\tfrac12h^{T}H(x_0)h+R_2(h)$.',
+        'Allgemeines $k$: $f(x_0+h)=\\sum_{|\\alpha|\\le k}\\frac{1}{\\alpha!}\\,\\partial^{\\alpha}f(x_0)\\,h^{\\alpha}+R_k$, mit $\\alpha!=\\alpha_1!\\cdots\\alpha_n!$ und $h^{\\alpha}=h_1^{\\alpha_1}\\cdots h_n^{\\alpha_n}$.',
+        'Praktischer Trick: bekannte 1D-Reihen einsetzen und ausmultiplizieren, statt alle Ableitungen einzeln zu bilden — z. B. $e^{x+y^2}$ über die Reihe von $e^u$.',
+        'Restglied bei Bedarf in Lagrange-Form abschätzen.'
+      ],
+      haeufigeFehler: [
+        { fehler:'Ordnung 0 und 1 sitzen, allgemeines $k$ nicht', korrekturregel:'Schreib einmal <em>vollständig</em> alle Terme mit $|\\alpha|=3$ für $n=2$ hin (das sind vier Stück). Danach ist das Muster klar und der Multiindex verliert seinen Schrecken.' },
+        { fehler:'Faktor $\\frac{1}{\\alpha!}$ bzw. $\\frac12$ vergessen', korrekturregel:'Bei Ordnung 2 gehört immer $\\tfrac12$ vor die Hesse-Form. Kontrolle: für $n=1$ muss alles in die vertraute 1D-Taylorformel übergehen.' },
+        { fehler:'Gemischte Terme doppelt oder gar nicht gezählt', korrekturregel:'In $h^{T}Hh$ steckt $2f_{xy}h_1h_2$ — der gemischte Term erscheint zweimal in der Matrix und wird deshalb nicht separat addiert.' }
+      ],
+      zfZeile: 'Taylor 2. Ord.: $f(x_0+h)=f(x_0)+\\nabla f\\cdot h+\\tfrac12h^THh+R_2$; allg. $\\sum_{|\\alpha|\\le k}\\frac{\\partial^\\alpha f(x_0)}{\\alpha!}h^\\alpha$, $\\alpha!=\\prod\\alpha_i!$, $h^\\alpha=\\prod h_i^{\\alpha_i}$'
+    },
+    quellen: ['Schwachstellen-Analyse: Taylor allgemeines k', 'Serie 6', 'Ziltener-Skript: Taylorentwicklung']
+  },
+
+  {
+    id: 'implizite-funktionen',
+    kurs: 'A2',
+    titel: 'Impliziter Funktionensatz & totale Ableitung',
+    prioritaet: 1,
+    subskills: ['regularitaet','totale-ableitung','vorzeichen'],
+    lernkarte: {
+      intuition: 'Wo $F(x,y)=0$ gilt und $F$ in $y$-Richtung „nicht entartet" ist ($F_y\\neq0$), lässt sich lokal nach $y$ auflösen — auch wenn du diese Auflösung nie explizit hinschreiben kannst. Die Ableitung bekommst du trotzdem: differenziere $F(x,y(x))=0$ nach $x$ (Kettenregel!) und löse nach $y\'$ auf.<br><br>Genau hier taucht die zweite Verwirrung auf: die <em>totale</em> Ableitung $d/dx$ zählt <em>alle</em> Pfade, über die $x$ wirkt — direkt <em>und</em> über $y(x)$. Die <em>partielle</em> Ableitung $\\partial/\\partial x$ hält $y$ künstlich fest. Die Jacobi-Matrix ist nur die Matrixdarstellung der totalen Ableitung — kein neues Objekt.',
+      methode: [
+        '$F(x,y)=0$ hinschreiben; festlegen, welche Variable frei ($x$) und welche abhängig ($y$) sein soll.',
+        '<strong>Regularität prüfen:</strong> $F\\in C^1$ und $D_yF(x_0,y_0)$ invertierbar (skalar: $F_y\\neq0$)? Nur dann existiert $y=g(x)$ lokal.',
+        'Implizit differenzieren: totale Ableitung von $F(x,g(x))=0$ nach $x$: $D_xF+D_yF\\cdot Dg(x)=0$.',
+        'Auflösen: $Dg(x)=-(D_yF)^{-1}D_xF$; skalar $y\'=-F_x/F_y$.',
+        'Bei zusammengesetzten Funktionen $z=f(x,y(x))$: totale Ableitung $dz/dx=f_x+f_y\\cdot y\'$ — der zweite Term wird am häufigsten vergessen.'
+      ],
+      haeufigeFehler: [
+        { fehler:'Regularität ($F_y\\neq0$) nicht geprüft', korrekturregel:'Kein Existenzargument für $y=g(x)$ ohne diese Bedingung — genau wie bei Tangentialräumen ist das ein eigener Bewertungspunkt.' },
+        { fehler:'Partielle statt totale Ableitung verwendet', korrekturregel:'Hängt eine Variable indirekt über eine andere ab, brauchst du den Kettenregel-Term. Frage dich: „ändert sich $y$ auch, wenn ich $x$ ändere?" Wenn ja: total, nicht partiell.' },
+        { fehler:'Vorzeichen beim Auflösen verloren', korrekturregel:'$y\'=-F_x/F_y$ — das Minus kommt aus dem Umstellen von $F_x+F_y\\cdot y\'=0$, nicht optional.' }
+      ],
+      zfZeile: 'Impl. Fkt.satz: $F=0$, $F_y\\neq0$ ⇒ lokal $y=g(x)$, $y\'=-F_x/F_y$; komponiert: $\\frac{dz}{dx}=f_x+f_y y\'$ (total ≠ partiell!)'
+    },
+    quellen: ['Projektkontext: Jacobi-Matrix vs. totale Ableitung', 'Ziltener-Skript: impliziter Funktionensatz']
+  },
+
+  {
+    id: 'implizite-dgl',
+    kurs: 'A2',
+    titel: 'Implizite Lösungen von DGLs',
+    prioritaet: 2,
+    subskills: ['ansatz','exaktheit','integration'],
+    lernkarte: {
+      intuition: 'Manche DGL $y\'=f(x,y)$ lassen sich nicht nach $y$ auflösen — und das ist normal, nicht ein Zeichen, dass du etwas falsch gemacht hast. Separierbare Gleichungen $g(y)dy=h(x)dx$ integrieren sich zu $G(y)=H(x)+C$; exakte Gleichungen $M\\,dx+N\\,dy=0$ (mit $M_y=N_x$) haben eine Potentialfunktion $\\Phi$ mit $\\Phi(x,y)=C$ als Lösung. Beide Male bleibt die Lösung implizit stehen — das <em>ist</em> die Antwort.',
+      methode: [
+        'Erkennen: separierbar ($y\'=g(y)h(x)$) oder in der Form $M\\,dx+N\\,dy=0$ mit $M_y=N_x$ (exakt)?',
+        '<strong>Separierbar:</strong> trennen zu $\\frac{dy}{g(y)}=h(x)\\,dx$, beide Seiten integrieren — implizite Form $G(y)=H(x)+C$ stehen lassen.',
+        '<strong>Exakt:</strong> Exaktheit $M_y=N_x$ zuerst prüfen. Dann $\\Phi_x=M$ nach $x$ integrieren (Integrationskonstante als Funktion $h(y)$), danach $\\Phi_y=N$ nutzen um $h(y)$ zu bestimmen.',
+        'Anfangsbedingung einsetzen, $C$ bestimmen.',
+        'Verifikation (optional): implizite Ableitung der Lösung muss die ursprüngliche DGL zurückgeben — Rückverbindung zum impliziten Funktionensatz.'
+      ],
+      haeufigeFehler: [
+        { fehler:'Kein Ansatzpunkt gefunden bei „löse die DGL"', korrekturregel:'Erster Schritt <em>immer</em>: Typ erkennen. Steht $y\'=$ Produkt zweier getrennter Faktoren? Separierbar. Steht $M\\,dx+N\\,dy=0$ und $M_y=N_x$? Exakt. Ohne diesen Schritt kein Fortschritt.' },
+        { fehler:'Implizite Lösung zwanghaft nach $y$ aufgelöst', korrekturregel:'Wenn das elementar nicht geht, lass die implizite Form stehen — sie ist vollständig und korrekt.' },
+        { fehler:'Exaktheit nicht geprüft, bevor $\\Phi$ gesucht wurde', korrekturregel:'$M_y=N_x$ ist eine notwendige Vorbedingung. Ohne sie existiert kein $\\Phi$ in dieser einfachen Form.' }
+      ],
+      zfZeile: 'Separierbar: $g(y)dy=h(x)dx\\Rightarrow G(y)=H(x)+C$; exakt ($M_y=N_x$): $\\Phi_x=M,\\Phi_y=N\\Rightarrow\\Phi(x,y)=C$; implizit stehen lassen ist ok!'
+    },
+    quellen: ['Projektkontext: implizite DGL-Lösungen', 'Ziltener-Skript: DGL 1. Ordnung']
+  },
+
+  {
+    id: 'lagrange',
+    kurs: 'A2',
+    titel: 'Extrema unter Nebenbedingungen (Lagrange)',
+    prioritaet: 1,
+    subskills: ['ansatz','regularitaet','klassifikation'],
+    lernkarte: {
+      intuition: 'Am Extremum von $f$ auf der Nebenbedingung $g=0$ ist die Niveaulinie von $f$ tangential an die Nebenbedingung — bewegst du dich entlang $g=0$, ändert sich $f$ in erster Ordnung nicht mehr. Das heisst geometrisch: $\\nabla f$ und $\\nabla g$ zeigen in dieselbe (oder genau entgegengesetzte) Richtung, sind also parallel: $\\nabla f=\\lambda\\nabla g$. Genau dieses Bild steckt in deinem eigenen Gehege-Beispiel (gehege.py) — am Optimum sind Höhenlinie von $f$ und Nebenbedingung tangential.',
+      methode: [
+        'Lagrange-Bedingung aufstellen: $\\nabla f(x)=\\lambda\\nabla g(x)$ — eine Gleichung pro Koordinate.',
+        '<strong>Nebenbedingung nicht vergessen:</strong> $g(x)=0$ ist eine zusätzliche Gleichung, kein Nebensatz.',
+        '<strong>Regularität:</strong> $\\nabla g(x)\\neq0$ am Kandidatenpunkt — sonst ist die Lagrange-Bedingung nicht die richtige notwendige Bedingung dort.',
+        'Gleichungssystem lösen (oft: $\\lambda$ eliminieren, dann in $g=0$ einsetzen).',
+        'Klassifizieren: bei kompakter Nebenbedingung reicht der Vergleich der $f$-Werte an allen Kandidaten (Extrema existieren garantiert).'
+      ],
+      haeufigeFehler: [
+        { fehler:'Nebenbedingung $g=0$ nicht mitgelöst', korrekturregel:'Das Gleichungssystem hat $n+1$ Gleichungen für $n+1$ Unbekannte ($x_1,\\dots,x_n,\\lambda$) — $g=0$ ist eine davon, nicht optional.' },
+        { fehler:'Regularität $\\nabla g\\neq0$ übersehen', korrekturregel:'Genau wie beim Tangentialraum: ohne diese Bedingung ist die Herleitung von $\\nabla f=\\lambda\\nabla g$ nicht gültig.' },
+        { fehler:'Fall $\\lambda=0$ nicht diskutiert', korrekturregel:'Bevor du durch $\\lambda$ teilst oder $\\lambda$ „kürzt": prüfe explizit, ob $\\lambda=0$ zu einem Widerspruch führt oder ein gültiger Fall ist.' }
+      ],
+      zfZeile: 'Lagrange: Extremum von $f$ unter $g=0$ ⇒ $\\nabla f=\\lambda\\nabla g$ UND $g=0$ lösen; Regularität $\\nabla g\\neq0$; Kandidaten-Werte vergleichen'
+    },
+    quellen: ['gehege.py / Gehege.pdf (eigenes Beispiel)', 'Ziltener-Skript: Extrema unter Nebenbedingungen']
+  },
+
+  {
+    id: 'pdg-explizit',
+    kurs: 'A2',
+    titel: 'PDG explizit lösen (Transport-, Wellengleichung, Klassifikation)',
+    prioritaet: 1,
+    subskills: ['ansatz','charakteristiken','klassifikation'],
+    lernkarte: {
+      intuition: 'Die Transportgleichung $u_t+cu_x=0$ sagt: $u$ ist konstant entlang der Geraden $x-ct=\\text{const}$ — das sind die „Charakteristiken", auf denen die PDG zu $du/dt=0$ wird. Die Lösung ist deshalb einfach die Anfangsbedingung, mitgeschoben: $u(x,t)=\\varphi(x-ct)$.<br><br>Die Wellengleichung $u_{tt}=c^2u_{xx}$ überlagert zwei solche Transportwellen, eine in jede Richtung (d\'Alembert). Die Klassifikation (elliptisch/parabolisch/hyperbolisch) folgt exakt dem Muster der Diskriminante bei Kegelschnitten.',
+      methode: [
+        '<strong>Transportgleichung:</strong> Charakteristikengleichung $\\frac{dx}{dt}=c$ aufstellen — das ist der Startpunkt, immer.',
+        'Entlang der Charakteristik ist $u$ konstant: $u(x,t)=\\varphi(x-ct)$, wobei $\\varphi$ aus $u(x,0)=\\varphi(x)$ kommt.',
+        '<strong>Wellengleichung:</strong> d\'Alembert-Formel $u(x,t)=\\tfrac12[\\varphi(x+ct)+\\varphi(x-ct)]+\\tfrac1{2c}\\int_{x-ct}^{x+ct}\\psi(s)\\,ds$ mit $u(x,0)=\\varphi$, $u_t(x,0)=\\psi$.',
+        '<strong>Klassifikation</strong> $Au_{xx}+Bu_{xy}+Cu_{yy}=0$: Diskriminante $B^2-4AC$. $>0$ hyperbolisch (Welle), $=0$ parabolisch (Diffusion), $<0$ elliptisch (Laplace).'
+      ],
+      haeufigeFehler: [
+        { fehler:'Kein Ansatzpunkt bei „löse die Transportgleichung"', korrekturregel:'Der Ansatzpunkt ist <em>immer</em> die Charakteristikengleichung $dx/dt=$ (Koeffizient von $u_x$). Ohne Ausnahme als erster Schritt hinschreiben.' },
+        { fehler:'Vorzeichen $x-ct$ vs. $x+ct$ verwechselt', korrekturregel:'$x-ct$ läuft nach rechts (positive $c$), $x+ct$ nach links. Skizze mit einer Charakteristik machen, um das Vorzeichen zu fixieren.' },
+        { fehler:'Faktor $1/(2c)$ oder Integrationsgrenzen bei d\'Alembert vergessen', korrekturregel:'Formel einmal komplett auswendig aufschreiben, bevor Werte eingesetzt werden — nicht aus dem Gedächtnis Stück für Stück zusammensetzen.' }
+      ],
+      zfZeile: 'Transport $u_t+cu_x=0$: charak. $x-ct=$const, $u=\\varphi(x-ct)$; Welle d\'Alembert $u=\\tfrac12[\\varphi(x+ct)+\\varphi(x-ct)]+\\tfrac1{2c}\\int\\psi$; Klass. $B^2-4AC$: $>0$hyp/$=0$par/$<0$ell'
+    },
+    quellen: ['Schwachstellen-Analyse: explizite Transportgleichung, kein Ansatzpunkt', 'Ziltener-Skript Kap. 12: PDG']
+  }
+];
+
+/* ============================================================
+   5. DATA — AUFGABEN  (3 Typen als Vertikalschnitt: MC, kurz, frei)
+   ============================================================ */
+const SZENARIEN = [
+  { key:'minPos', bed:'\\det(H)>0 \\text{ und } f_{xx}>0', antwort:'lokales Minimum' },
+  { key:'maxNeg', bed:'\\det(H)>0 \\text{ und } f_{xx}<0', antwort:'lokales Maximum' },
+  { key:'sattel',  bed:'\\det(H)<0',                        antwort:'Sattelpunkt' },
+  { key:'entartet',bed:'\\det(H)=0',                        antwort:'Kriterium liefert keine Aussage' }
+];
+
+const AUFGABEN = [
+  {
+    id: 'extrema-hesse-mc1', topicId:'extrema-hesse', typ:'MC', niveau:1, punkte:2,
+    subskills:['satzwahl'], quelle:'eigene Aufgabe (Muster: Serie 10)',
+    gen(rng){
+      const idx = rngInt(rng, 0, SZENARIEN.length-1);
+      const szenario = SZENARIEN[idx];
+      const options = SZENARIEN.map((s,i) => ({ id:String.fromCharCode(65+i), text:s.antwort }));
+      const korrektId = options[idx].id;
+      return {
+        frage: `An einer kritischen Stelle $(x_0,y_0)$ von $f$ gilt $${szenario.bed}$. Was folgt daraus?`,
+        options, korrekt: korrektId,
+        loesung: `Antwort: ${szenario.antwort}. Kriterium: $\\det H>0,f_{xx}>0\\Rightarrow$Min; $\\det H>0,f_{xx}<0\\Rightarrow$Max; $\\det H<0\\Rightarrow$Sattel; $\\det H=0\\Rightarrow$ keine Aussage.`,
+        hinweise: ['Schreib dir die vier Fälle als Tabelle auf, bevor du wählst.', 'Nur das Vorzeichen von $\\det H$ entscheidet über Sattel vs. Rest; $f_{xx}$ entscheidet dann Min vs. Max.']
+      };
+    }
+  },
+  {
+    id: 'extrema-hesse-kurz1', topicId:'extrema-hesse', typ:'kurz', niveau:2, punkte:2,
+    subskills:['hesse-matrix'], quelle:'eigene Aufgabe (Muster: Serie 10)',
+    gen(rng){
+      const a = rngPick(rng, [-3,-2,-1,1,2,3]);
+      const erwartetWert = 27*a*a;
+      return {
+        params: { a },
+        frage: `Sei $f(x,y) = x^3 + y^3 - 3\\cdot(${a})\\cdot xy$. Berechnen Sie $\\det\\big(H_f(${a},${a})\\big)$ (eine Zahl).`,
+        erwartetWert,
+        loesung: `$f_{xx}=6x,\\ f_{yy}=6y,\\ f_{xy}=-3a$ (allgemein). Mit $a=${a}$: $f_{xy}=-3\\cdot(${a})=${-3*a}$. An $(${a},${a})$: $f_{xx}=f_{yy}=6\\cdot(${a})=${6*a}$. $\\det H = (${6*a})\\cdot(${6*a})-(${-3*a})^2 = ${36*a*a}-${9*a*a}=${erwartetWert}$.`,
+        hinweise: ['Bestimme zuerst $f_{xx}, f_{yy}, f_{xy}$ allgemein.', 'Setze $x=y=a$ ein, dann $\\det H = f_{xx}f_{yy}-f_{xy}^2$.']
+      };
+    }
+  },
+  {
+    id: 'extrema-hesse-frei1', topicId:'extrema-hesse', typ:'frei', niveau:3, punkte:7,
+    subskills:['kritische-punkte','hesse-matrix','satzwahl','definitheit'], quelle:'eigene Aufgabe (Muster: Serie 10)',
+    gen(rng){
+      const a = rngPick(rng, [-3,-2,-1,1,2,3]);
+      const rubrik = [
+        { kriterium:'Kritische Punkte $(0,0)$ und $(a,a)$ korrekt gefunden', punkte:2 },
+        { kriterium:'Hesse-Matrix allgemein korrekt aufgestellt', punkte:1 },
+        { kriterium:`Klassifikation bei $(0,0)$: Sattelpunkt, mit $\\det H<0$ begründet`, punkte:2 },
+        { kriterium:`Klassifikation bei $(a,a)$: ${a>0?'Minimum (a>0)':'Maximum (a<0)'}, korrekt begründet`, punkte:2 }
+      ];
+      return {
+        params: { a },
+        frage: `Bestimmen Sie alle kritischen Punkte von $f(x,y) = x^3+y^3-3\\cdot(${a})\\cdot xy$ und klassifizieren Sie diese vollständig (Minimum/Maximum/Sattelpunkt), mit Begründung.`,
+        rubrik,
+        loesung: `$\\nabla f=(3x^2-3ay,\\,3y^2-3ax)=0 \\Rightarrow x^2=ay,\\ y^2=ax$. Einsetzen liefert $(0,0)$ und $(a,a)$.
+$H=\\begin{pmatrix}6x&-3a\\\\-3a&6y\\end{pmatrix}$.
+Bei $(0,0)$: $\\det H=-9a^2<0\\Rightarrow$ Sattelpunkt.
+Bei $(a,a)$: $\\det H=27a^2>0$, $f_{xx}=6a$. Für $a=${a}$: ${a>0? '\\det H>0, f_{xx}>0 \\Rightarrow \\text{Minimum}' : '\\det H>0, f_{xx}<0 \\Rightarrow \\text{Maximum}'}$.`,
+        hinweise: ['Löse $\\nabla f=0$ als Gleichungssystem — ein Punkt ist der Ursprung, such den zweiten durch Einsetzen.', 'Für die Klassifikation reicht die allgemeine Hesse-Matrix, dann an beiden Punkten separat auswerten.']
+      };
+    }
+  },
+
+  /* ---------- Integralsätze ---------- */
+  {
+    id: 'integralsaetze-mc1', topicId:'integralsaetze', typ:'MC', niveau:1, punkte:2,
+    subskills:['satzwahl'], quelle:'eigene Aufgabe (Muster: Serie 9)',
+    gen(rng){
+      const faelle = [
+        { s:'Sie sollen $\\oint_{\\partial D}(P\\,dx+Q\\,dy)$ für ein beschränktes Gebiet $D\\subset\\mathbb{R}^2$ berechnen.', a:'Satz von Green' },
+        { s:'Sie sollen den Fluss von $F$ durch die <em>geschlossene</em> Oberfläche eines Körpers $V\\subset\\mathbb{R}^3$ berechnen.', a:'Satz von Gauss (Divergenzsatz)' },
+        { s:'Sie sollen $\\oint_{\\partial S}F\\cdot d\\vec{s}$ für eine Fläche $S\\subset\\mathbb{R}^3$ mit Randkurve berechnen.', a:'Satz von Stokes' }
+      ];
+      const idx = rngInt(rng, 0, faelle.length-1);
+      const options = [
+        { id:'A', text:'Satz von Green' },
+        { id:'B', text:'Satz von Gauss (Divergenzsatz)' },
+        { id:'C', text:'Satz von Stokes' },
+        { id:'D', text:'Keiner der drei Sätze ist anwendbar' }
+      ];
+      const korrekt = options.find(o => o.text === faelle[idx].a).id;
+      return {
+        frage: `${faelle[idx].s} Welcher Integralsatz ist hier das passende Werkzeug?`,
+        options, korrekt,
+        loesung: `${faelle[idx].a}. Merkregel: ebenes Gebiet mit Randkurve → Green; Volumen mit geschlossener Oberfläche → Gauss; Fläche im $\\mathbb{R}^3$ mit Randkurve → Stokes.`,
+        hinweise: ['Frage zuerst: Was ist das Gebiet — Fläche in der Ebene, Volumen, oder gekrümmte Fläche im Raum?', 'Der Rand eines Volumens ist eine <em>geschlossene</em> Fläche; die hat selbst keine Randkurve mehr.']
+      };
+    }
+  },
+  {
+    id: 'integralsaetze-kurz1', topicId:'integralsaetze', typ:'kurz', niveau:2, punkte:3,
+    subskills:['satzwahl','orientierung'], quelle:'eigene Aufgabe (Muster: Serie 9)',
+    gen(rng){
+      const R = rngPick(rng, [1,2,3]);
+      const erwartetWert = 2*Math.PI*R*R;
+      return {
+        params:{ R },
+        frage: `Sei $F(x,y)=(-y,\\,x)$ und $C$ der positiv orientierte Kreis um den Ursprung mit Radius $${R}$. Berechnen Sie $\\oint_C F\\cdot d\\vec{s}$ mit dem Satz von Green. (Zahl, z. B. <code>2*pi</code>)`,
+        erwartetWert,
+        loesung: `Green: $\\oint_C P\\,dx+Q\\,dy=\\iint_D(Q_x-P_y)\\,dA$ mit $P=-y$, $Q=x$. Also $Q_x-P_y=1-(-1)=2$. Damit $\\oint_C F\\cdot d\\vec s=\\iint_D 2\\,dA=2\\cdot\\pi\\cdot ${R}^2=${2*R*R}\\pi\\approx ${erwartetWert.toFixed(2)}$.`,
+        hinweise: ['Bestimme $Q_x-P_y$ — das ist hier eine Konstante.', 'Ist der Integrand konstant, wird das Flächenintegral einfach Konstante × Fläche der Kreisscheibe.']
+      };
+    }
+  },
+  {
+    id: 'integralsaetze-frei1', topicId:'integralsaetze', typ:'frei', niveau:3, punkte:8,
+    subskills:['satzwahl','orientierung','parametrisierung'], quelle:'eigene Aufgabe (Muster: Serie 9)',
+    gen(rng){
+      const a = rngPick(rng, [1,2,3]);
+      const a3 = a*a*a;
+      return {
+        params:{ a },
+        frage: `Sei $F(x,y)=(y^2,\\,${a}x)$ und $D=\\{(x,y):x^2+y^2\\le ${a}^2,\\ y\\ge 0\\}$ die obere Halbkreisscheibe. Berechnen Sie $\\oint_{\\partial D}F\\cdot d\\vec{s}$ bei positiver Orientierung. Begründen Sie die Anwendbarkeit des verwendeten Satzes und die Orientierung.`,
+        rubrik: [
+          { kriterium:'Green korrekt gewählt und Anwendbarkeit begründet ($F\\in C^1$ auf ganz $\\mathbb{R}^2$)', punkte:2 },
+          { kriterium:`$Q_x-P_y=${a}-2y$ korrekt berechnet`, punkte:2 },
+          { kriterium:'Übergang zu Polarkoordinaten mit korrekten Grenzen ($0\\le\\theta\\le\\pi$) und Faktor $r$', punkte:2 },
+          { kriterium:'Korrektes Endergebnis mit richtiger Orientierung (Rand gegen den Uhrzeigersinn)', punkte:2 }
+        ],
+        loesung: `$P=y^2$, $Q=${a}x$, beide $C^1$ auf $\\mathbb{R}^2$ ⇒ Green anwendbar.
+$Q_x-P_y=${a}-2y$.
+$\\oint_{\\partial D}F\\cdot d\\vec s=\\iint_D(${a}-2y)\\,dA$.
+Polar: $x=r\\cos\\theta$, $y=r\\sin\\theta$, $dA=r\\,dr\\,d\\theta$, $0\\le r\\le ${a}$, $0\\le\\theta\\le\\pi$.
+$=\\int_0^{\\pi}\\!\\!\\int_0^{${a}}(${a}-2r\\sin\\theta)\\,r\\,dr\\,d\\theta
+=\\int_0^{\\pi}\\Big(\\tfrac{${a3}}{2}-\\tfrac{${2*a3}}{3}\\sin\\theta\\Big)d\\theta
+=\\tfrac{${a3}}{2}\\pi-\\tfrac{${4*a3}}{3}$.`,
+        hinweise: ['Der Rand besteht aus Halbkreis <em>und</em> Durchmesser — genau deshalb lohnt sich Green statt direkter Parametrisierung.', 'Nach Green steht ein Flächenintegral über die Halbkreisscheibe da: Polarkoordinaten mit $\\theta\\in[0,\\pi]$.']
+      };
+    }
+  },
+
+  /* ---------- Tangentialraum ---------- */
+  {
+    id: 'tangentialraum-mc1', topicId:'tangentialraum', typ:'MC', niveau:1, punkte:2,
+    subskills:['regularitaet'], quelle:'eigene Aufgabe (Muster: Serie 8)',
+    gen(rng){
+      const n = rngPick(rng, [3,4,5]);
+      const m = rngPick(rng, [1,2]);
+      const dim = n - m;
+      // Distraktoren müssen paarweise verschieden UND ≠ korrekte Antwort sein,
+      // sonst gäbe es zwei richtige Optionen.
+      const kandidaten = [n, m, dim+1, dim-1, n+m].filter(v => v !== dim && v >= 0);
+      const distraktoren = [...new Set(kandidaten)].slice(0,3);
+      const werte = [dim, ...distraktoren];
+      const options = werte.map((v,i) => ({ id:String.fromCharCode(65+i), text:String(v) }));
+      return {
+        frage: `Sei $g:\\mathbb{R}^{${n}}\\to\\mathbb{R}^{${m}}$ stetig differenzierbar und $M=\\{x:g(x)=0\\}$. In $p\\in M$ gelte $\\operatorname{rang}Dg(p)=${m}$. Welche Dimension hat $T_pM$?`,
+        options, korrekt:'A',
+        loesung: `$\\dim T_pM=\\dim\\ker Dg(p)=n-\\operatorname{rang}Dg(p)=${n}-${m}=${dim}$ (Rangsatz). Die Regularität $\\operatorname{rang}Dg(p)=m$ ist genau die Voraussetzung dafür.`,
+        hinweise: ['$T_pM=\\ker Dg(p)$ — welche Dimension hat der Kern einer Matrix mit vollem Rang?', 'Rangsatz: $\\dim\\ker+\\operatorname{rang}=$ Anzahl Spalten.']
+      };
+    }
+  },
+  {
+    id: 'tangentialraum-kurz1', topicId:'tangentialraum', typ:'kurz', niveau:2, punkte:2,
+    subskills:['kern-jacobi'], quelle:'eigene Aufgabe (Muster: Serie 8)',
+    gen(rng){
+      const c = rngPick(rng, [1,2,3]);
+      const erwartetWert = 8*c*c + 1;
+      return {
+        params:{ c },
+        frage: `Sei $g(x,y,z)=x^2+y^2-z$ und $M=\\{g=0\\}$, $p=(${c},${c},${2*c*c})$. Berechnen Sie $\\|\\nabla g(p)\\|^2$ (eine Zahl).`,
+        erwartetWert,
+        loesung: `$\\nabla g=(2x,\\,2y,\\,-1)$, also $\\nabla g(p)=(${2*c},${2*c},-1)$. Damit $\\|\\nabla g(p)\\|^2=${2*c}^2+${2*c}^2+(-1)^2=${4*c*c}+${4*c*c}+1=${erwartetWert}$. Dieser Vektor steht senkrecht auf $T_pM$.`,
+        hinweise: ['Bestimme zuerst $\\nabla g$ allgemein — beachte die Ableitung nach $z$.', '$\\|v\\|^2$ ist die Summe der Quadrate, ohne Wurzel.']
+      };
+    }
+  },
+  {
+    id: 'tangentialraum-frei1', topicId:'tangentialraum', typ:'frei', niveau:3, punkte:8,
+    subskills:['regularitaet','kern-jacobi','sonderfall'], quelle:'eigene Aufgabe (Muster: Serie 8)',
+    gen(rng){
+      const R = rngPick(rng, [1,2,3]);
+      return {
+        params:{ R },
+        frage: `Sei $M=\\{(x,y,z)\\in\\mathbb{R}^3 : x^2+y^2+z^2=${R*R}\\}$ und $p=(${R},0,0)$. Zeigen Sie, dass $M$ in der Nähe von $p$ eine Untermannigfaltigkeit ist, bestimmen Sie ihre Dimension und geben Sie eine Basis von $T_pM$ an.`,
+        rubrik: [
+          { kriterium:`$g(x,y,z)=x^2+y^2+z^2-${R*R}$ gesetzt und $Dg=(2x,2y,2z)$ berechnet`, punkte:2 },
+          { kriterium:`Regularität geprüft: $Dg(p)=(${2*R},0,0)\\neq 0$, also $\\operatorname{rang}=1$`, punkte:2 },
+          { kriterium:'Dimension korrekt: $\\dim M=3-1=2$', punkte:1 },
+          { kriterium:'$T_pM=\\ker Dg(p)=\\{v:v_1=0\\}$ korrekt bestimmt', punkte:2 },
+          { kriterium:'Konkrete Basis angegeben, z. B. $\\{(0,1,0),(0,0,1)\\}$', punkte:1 }
+        ],
+        loesung: `Setze $g(x,y,z)=x^2+y^2+z^2-${R*R}$, also $M=\\{g=0\\}$, $g\\in C^\\infty$.
+$Dg(x,y,z)=(2x,\\,2y,\\,2z)$, somit $Dg(${R},0,0)=(${2*R},0,0)\\neq(0,0,0)$ ⇒ $\\operatorname{rang}Dg(p)=1$ ⇒ $M$ ist nahe $p$ eine UMF der Dimension $3-1=2$.
+$T_pM=\\ker Dg(p)=\\{v\\in\\mathbb{R}^3:${2*R}v_1=0\\}=\\{v:v_1=0\\}$.
+Basis: $\\{(0,1,0),\\,(0,0,1)\\}$. (Affine Tangentialebene: $x=${R}$.)`,
+        hinweise: ['Schreib $M$ zuerst als Niveaumenge $\\{g=0\\}$ einer skalaren Funktion.', 'Prüfe $Dg(p)\\neq 0$ <em>bevor</em> du über Dimension oder Tangentialraum redest — das ist ein eigener Punkt.']
+      };
+    }
+  },
+
+  /* ---------- Transformationsformel ---------- */
+  {
+    id: 'transformation-mc1', topicId:'transformationsformel', typ:'MC', niveau:1, punkte:2,
+    subskills:['jacobi-determinante'], quelle:'eigene Aufgabe (Muster: Serie 7)',
+    gen(rng){
+      const faelle = [
+        { s:'Polarkoordinaten $(r,\\theta)$ im $\\mathbb{R}^2$', a:'$r$' },
+        { s:'Zylinderkoordinaten $(r,\\theta,z)$ im $\\mathbb{R}^3$', a:'$r$' },
+        { s:'Kugelkoordinaten $(r,\\theta,\\varphi)$ im $\\mathbb{R}^3$', a:'$r^2\\sin\\theta$' }
+      ];
+      const idx = rngInt(rng, 0, faelle.length-1);
+      const options = [
+        { id:'A', text:'$1$' }, { id:'B', text:'$r$' },
+        { id:'C', text:'$r^2\\sin\\theta$' }, { id:'D', text:'$r\\sin\\theta$' }
+      ];
+      const korrekt = options.find(o => o.text === faelle[idx].a).id;
+      return {
+        frage: `Wie lautet $|\\det D\\psi|$ für ${faelle[idx].s}?`,
+        options, korrekt,
+        loesung: `${faelle[idx].a}. Merkregel über die Dimension: in der Ebene $r$, im Raum bei Kugelkoordinaten $r^2\\sin\\theta$.`,
+        hinweise: ['Denk an die Dimension: wie viele Längen werden hier verzerrt?', 'Zylinderkoordinaten sind Polarkoordinaten plus ein unverändertes $z$ — die Determinante ändert sich dadurch nicht.']
+      };
+    }
+  },
+  {
+    id: 'transformation-kurz1', topicId:'transformationsformel', typ:'kurz', niveau:2, punkte:3,
+    subskills:['gebiet-erkennen','jacobi-determinante'], quelle:'eigene Aufgabe (Muster: Serie 7)',
+    gen(rng){
+      const R = rngPick(rng, [1,2,3]);
+      const R4 = R*R*R*R;
+      const erwartetWert = Math.PI*R4/2;
+      return {
+        params:{ R },
+        frage: `Berechnen Sie $\\iint_D (x^2+y^2)\\,dA$ mit $D=\\{x^2+y^2\\le ${R*R}\\}$. (Zahl, z. B. <code>pi/2</code>)`,
+        erwartetWert,
+        loesung: `Gebiet ist eine Kreisscheibe ⇒ Polarkoordinaten. $x^2+y^2=r^2$, $dA=r\\,dr\\,d\\theta$.
+$\\int_0^{2\\pi}\\!\\!\\int_0^{${R}} r^3\\,dr\\,d\\theta=2\\pi\\cdot\\tfrac{${R4}}{4}=\\tfrac{${R4}}{2}\\pi\\approx ${erwartetWert.toFixed(2)}$.`,
+        hinweise: ['Das Gebiet ist ein Kreis — welche Substitution macht daraus ein Rechteck?', 'Vergiss den Faktor $r$ aus der Jacobi-Determinante nicht: der Integrand wird $r^2\\cdot r=r^3$.']
+      };
+    }
+  },
+  {
+    id: 'transformation-frei1', topicId:'transformationsformel', typ:'frei', niveau:3, punkte:7,
+    subskills:['gebiet-erkennen','jacobi-determinante','grenzen'], quelle:'eigene Aufgabe (Muster: Serie 7)',
+    gen(rng){
+      const a = rngPick(rng, [2,3]);
+      const b = rngPick(rng, [2,3,4]);
+      return {
+        params:{ a, b },
+        frage: `Berechnen Sie $\\iint_E 1\\,dA$, wobei $E=\\left\\{(x,y):\\frac{x^2}{${a}^2}+\\frac{y^2}{${b}^2}\\le 1\\right\\}$. Wählen Sie eine geeignete Transformation $\\psi$, begründen Sie Ihre Wahl und geben Sie $|\\det D\\psi|$ an.`,
+        rubrik: [
+          { kriterium:`Transformation $x=${a}u$, $y=${b}v$ gewählt (Ellipse → Einheitskreis)`, punkte:2 },
+          { kriterium:`$|\\det D\\psi|=${a}\\cdot${b}=${a*b}$ korrekt berechnet`, punkte:2 },
+          { kriterium:'Neues Gebiet korrekt als Einheitskreis $u^2+v^2\\le1$ identifiziert', punkte:1 },
+          { kriterium:`Ergebnis $${a*b}\\pi$ korrekt`, punkte:2 }
+        ],
+        loesung: `Wahl nach dem <em>Gebiet</em>: $\\psi(u,v)=(${a}u,\\,${b}v)$ bildet den Einheitskreis $u^2+v^2\\le1$ auf $E$ ab.
+$D\\psi=\\begin{pmatrix}${a}&0\\\\0&${b}\\end{pmatrix}$, also $|\\det D\\psi|=${a*b}$.
+$\\iint_E 1\\,dA=\\iint_{u^2+v^2\\le1}${a*b}\\,du\\,dv=${a*b}\\pi$.
+(Kontrolle: Fläche einer Ellipse ist $\\pi ab$. ✓)`,
+        hinweise: ['Nicht der Integrand ist das Problem (er ist $1$) — das <em>Gebiet</em> ist unhandlich. Welche lineare Abbildung macht aus der Ellipse einen Kreis?', 'Bei einer linearen Abbildung ist $D\\psi$ konstant, die Determinante also eine reine Zahl.']
+      };
+    }
+  },
+
+  /* ---------- U' = AU ---------- */
+  {
+    id: 'uau-kurz1', topicId:'system-uau', typ:'kurz', niveau:2, punkte:3,
+    subskills:['eigenwerte'], quelle:'eigene Aufgabe (Muster: Serie 11)',
+    gen(rng){
+      const a = rngPick(rng, [1,2,3]);
+      const b = rngPick(rng, [1,2,4]);
+      const erwartetWert = a + b;
+      return {
+        params:{ a, b },
+        frage: `Sei $A=\\begin{pmatrix}${a}&${b}\\\\${b}&${a}\\end{pmatrix}$. Bestimmen Sie den <em>grössten</em> Eigenwert von $A$. (Zahl)`,
+        erwartetWert,
+        loesung: `$\\det(A-\\lambda I)=(${a}-\\lambda)^2-${b}^2=0\\Rightarrow\\lambda_1=${a+b},\\ \\lambda_2=${a-b}$.
+Kontrolle: $\\lambda_1+\\lambda_2=${2*a}=\\operatorname{tr}A$ ✓, $\\lambda_1\\lambda_2=${a*a-b*b}=\\det A$ ✓.
+Grösster Eigenwert: $${erwartetWert}$.`,
+        hinweise: ['Bei $\\begin{pmatrix}a&b\\\\b&a\\end{pmatrix}$ lässt sich $\\det(A-\\lambda I)$ als Differenz zweier Quadrate faktorisieren.', 'Kontrolliere am Ende mit $\\sum\\lambda_i=\\operatorname{tr}A$ und $\\prod\\lambda_i=\\det A$.']
+      };
+    }
+  },
+  {
+    id: 'uau-frei1', topicId:'system-uau', typ:'frei', niveau:3, punkte:8,
+    subskills:['eigenwerte','eigenvektoren'], quelle:'eigene Aufgabe (Muster: Serie 11)',
+    gen(rng){
+      const a = rngPick(rng, [1,2,3]);
+      const b = rngPick(rng, [1,2]);
+      return {
+        params:{ a, b },
+        frage: `Lösen Sie das System $U'=AU$ mit $A=\\begin{pmatrix}${a}&${b}\\\\${b}&${a}\\end{pmatrix}$ und Anfangsbedingung $U(0)=\\begin{pmatrix}1\\\\0\\end{pmatrix}$. Führen Sie die Kontrolle über Spur und Determinante durch.`,
+        rubrik: [
+          { kriterium:`Eigenwerte $\\lambda_1=${a+b}$, $\\lambda_2=${a-b}$ korrekt bestimmt`, punkte:2 },
+          { kriterium:'Kontrolle $\\sum\\lambda=\\operatorname{tr}A$, $\\prod\\lambda=\\det A$ durchgeführt', punkte:1 },
+          { kriterium:'Eigenvektoren $(1,1)$ und $(1,-1)$ korrekt bestimmt', punkte:2 },
+          { kriterium:'Allgemeine Lösung als Überlagerung korrekt aufgestellt', punkte:1 },
+          { kriterium:'Konstanten aus $U(0)$ korrekt bestimmt ($c_1=c_2=\\tfrac12$)', punkte:2 }
+        ],
+        loesung: `$\\det(A-\\lambda I)=(${a}-\\lambda)^2-${b}^2=0\\Rightarrow\\lambda_1=${a+b},\\ \\lambda_2=${a-b}$.
+Kontrolle: $\\lambda_1+\\lambda_2=${2*a}=\\operatorname{tr}A$ ✓, $\\lambda_1\\lambda_2=${a*a-b*b}=\\det A$ ✓.
+$\\lambda_1$: $-${b}v_1+${b}v_2=0\\Rightarrow v_1=(1,1)$.
+$\\lambda_2$: $${b}v_1+${b}v_2=0\\Rightarrow v_2=(1,-1)$.
+Allgemein: $U(t)=c_1e^{${a+b}t}\\binom{1}{1}+c_2e^{${a-b}t}\\binom{1}{-1}$.
+$U(0)=\\binom{c_1+c_2}{c_1-c_2}=\\binom{1}{0}\\Rightarrow c_1=c_2=\\tfrac12$.
+$U(t)=\\tfrac12 e^{${a+b}t}\\binom{1}{1}+\\tfrac12 e^{${a-b}t}\\binom{1}{-1}$.`,
+        hinweise: ['Erst Eigenwerte, dann Eigenvektoren, dann Überlagerung — und die Anfangsbedingung ganz zum Schluss.', 'Bei symmetrischen $2\\times2$-Matrizen dieser Bauart sind $(1,1)$ und $(1,-1)$ immer Eigenvektoren.']
+      };
+    }
+  },
+
+  /* ---------- Taylor mehrdim ---------- */
+  {
+    id: 'taylor-kurz1', topicId:'taylor-mehrdim', typ:'kurz', niveau:2, punkte:3,
+    subskills:['ordnung-2'], quelle:'eigene Aufgabe (Muster: Serie 6)',
+    gen(rng){
+      const a = rngPick(rng, [1,2,3]);
+      const erwartetWert = a;
+      return {
+        params:{ a },
+        frage: `Sei $f(x,y)=e^{${a}xy}$. Bestimmen Sie den Koeffizienten von $h_1h_2$ in der Taylorentwicklung 2. Ordnung von $f$ um $(0,0)$. (Zahl)`,
+        erwartetWert,
+        loesung: `$f_{xy}=${a}e^{${a}xy}+${a}^2xy\\,e^{${a}xy}$, also $f_{xy}(0,0)=${a}$.
+Der Term 2. Ordnung ist $\\tfrac12h^THh$; darin erscheint $f_{xy}$ <em>zweimal</em>, also $\\tfrac12\\cdot2f_{xy}h_1h_2=${a}h_1h_2$. Koeffizient: $${a}$.`,
+        hinweise: ['Schneller als alle Ableitungen: setze $u=${a}xy$ in die Reihe $e^u=1+u+\\tfrac{u^2}{2}+\\dots$ ein.', 'Achtung auf den Faktor 2 beim gemischten Term — $\\tfrac12$ und die doppelte Zählung in $h^THh$ heben sich gerade auf.']
+      };
+    }
+  },
+  {
+    id: 'taylor-frei1', topicId:'taylor-mehrdim', typ:'frei', niveau:3, punkte:7,
+    subskills:['ordnung-2','multiindex','verallgemeinerung'], quelle:'eigene Aufgabe (Muster: Serie 6)',
+    gen(rng){
+      const a = rngPick(rng, [1,2]);
+      return {
+        params:{ a },
+        frage: `Bestimmen Sie das Taylorpolynom 2. Ordnung von $f(x,y)=\\cos(x)\\,e^{${a}y}$ um $(0,0)$. Geben Sie zusätzlich an, wie viele Terme mit $|\\alpha|=3$ es bei zwei Variablen gibt.`,
+        rubrik: [
+          { kriterium:`$f(0,0)=1$ und $\\nabla f(0,0)=(0,${a})$ korrekt`, punkte:2 },
+          { kriterium:`Hesse-Matrix $H(0,0)=\\begin{pmatrix}-1&0\\\\0&${a*a}\\end{pmatrix}$ korrekt`, punkte:2 },
+          { kriterium:`Taylorpolynom $T_2=1+${a}y-\\tfrac{x^2}{2}+\\tfrac{${a*a}y^2}{2}$ korrekt zusammengesetzt`, punkte:2 },
+          { kriterium:'Anzahl Terme mit $|\\alpha|=3$ bei $n=2$: vier', punkte:1 }
+        ],
+        loesung: `$f(0,0)=1$. $f_x=-\\sin(x)e^{${a}y}\\Rightarrow 0$; $f_y=${a}\\cos(x)e^{${a}y}\\Rightarrow ${a}$.
+$f_{xx}=-\\cos(x)e^{${a}y}\\Rightarrow-1$; $f_{yy}=${a*a}\\cos(x)e^{${a}y}\\Rightarrow ${a*a}$; $f_{xy}=-${a}\\sin(x)e^{${a}y}\\Rightarrow0$.
+$T_2(x,y)=1+${a}y+\\tfrac12\\big(-x^2+${a*a}y^2\\big)=1+${a}y-\\tfrac{x^2}{2}+\\tfrac{${a*a}y^2}{2}$.
+Terme mit $|\\alpha|=3$, $n=2$: $\\alpha\\in\\{(3,0),(2,1),(1,2),(0,3)\\}$ ⇒ <strong>vier</strong>.`,
+        hinweise: ['Alternative zum Ableiten: multipliziere die bekannten 1D-Reihen $\\cos x=1-\\tfrac{x^2}{2}+\\dots$ und $e^{${a}y}=1+${a}y+\\dots$ aus und behalte alles bis Grad 2.', 'Für die Anzahl: $\\alpha=(\\alpha_1,\\alpha_2)$ mit $\\alpha_1+\\alpha_2=3$, $\\alpha_i\\ge0$ — zähl die Möglichkeiten ab.']
+      };
+    }
+  },
+
+  /* ---------- Impliziter Funktionensatz & totale Ableitung ---------- */
+  {
+    id: 'implizit-mc1', topicId:'implizite-funktionen', typ:'MC', niveau:1, punkte:2,
+    subskills:['regularitaet'], quelle:'eigene Aufgabe',
+    gen(rng){
+      const nachVar = rngPick(rng, ['y','x']);
+      const andereVar = nachVar === 'y' ? 'x' : 'y';
+      const options = [
+        { id:'A', text:'$F(x_0,y_0)=0$ und $F$ stetig' },
+        { id:'B', text:`$F(x_0,y_0)=0$, $F\\in C^1$ und $F_{${nachVar}}(x_0,y_0)\\neq0$` },
+        { id:'C', text:`$F_{${andereVar}}(x_0,y_0)\\neq0$` },
+        { id:'D', text:'$F$ ist eine lineare Funktion' }
+      ];
+      return {
+        frage: `Gegeben $F(x,y)=0$ mit $F\\in C^1$ nahe $(x_0,y_0)$ und $F(x_0,y_0)=0$. Welche Bedingung garantiert eine lokale Auflösung $${nachVar}=g(${andereVar})$?`,
+        options, korrekt:'B',
+        loesung: `Bedingung B: $F_{${nachVar}}(x_0,y_0)\\neq0$. Nur wenn die Ableitung nach genau der Variable, die aufgelöst werden soll, nicht verschwindet, ist diese Auflösung garantiert.`,
+        hinweise: ['Der Satz braucht eine Bedingung an die partielle Ableitung nach der Variable, die du auflösen willst — nicht nach der anderen.', 'Stetigkeit allein reicht nicht; $C^1$ und die Nichtverschwindungsbedingung sind beide nötig.']
+      };
+    }
+  },
+  {
+    id: 'implizit-kurz1', topicId:'implizite-funktionen', typ:'kurz', niveau:2, punkte:2,
+    subskills:['vorzeichen'], quelle:'eigene Aufgabe',
+    gen(rng){
+      const a = rngPick(rng, [1,2,3]);
+      const erwartetWert = -(a*a);
+      return {
+        params:{ a },
+        frage: `Sei $F(x,y)=xy^2+y-${a}$. Es gilt $F(0,${a})=0$. Bestimmen Sie $y\'(0)$ der implizit definierten Funktion $y(x)$ an dieser Stelle. (Zahl)`,
+        erwartetWert,
+        loesung: `$F_x=y^2$, $F_y=2xy+1$. An $(0,${a})$: $F_x=${a}^2=${a*a}$, $F_y=2\\cdot0\\cdot${a}+1=1\\neq0$ ⇒ Satz anwendbar.
+$y\'=-F_x/F_y=-${a*a}/1=${erwartetWert}$.`,
+        hinweise: ['Prüfe zuerst $F_y\\neq0$ an der Stelle — sonst ist die Formel nicht anwendbar.', '$y\'=-F_x/F_y$, nicht $+F_x/F_y$.']
+      };
+    }
+  },
+  {
+    id: 'implizit-frei1', topicId:'implizite-funktionen', typ:'frei', niveau:3, punkte:8,
+    subskills:['totale-ableitung','vorzeichen'], quelle:'eigene Aufgabe',
+    gen(rng){
+      const a = rngPick(rng, [1,2,3]);
+      return {
+        params:{ a },
+        frage: `Sei $z=f(x,y)=x^2+${a}y^2$ und $y=y(x)$ implizit definiert durch $g(x,y)=x+y^2-1=0$. Bestimmen Sie die totale Ableitung $dz/dx$ bei $(x,y)=(0,1)$, ausgedrückt über partielle Ableitungen von $f$ und $g$.`,
+        rubrik: [
+          { kriterium:'$dy/dx=-g_x/g_y$ aus dem impliziten Funktionensatz korrekt aufgestellt', punkte:2 },
+          { kriterium:'$g_x=1$, $g_y=2y$ korrekt berechnet, an $(0,1)$: $dy/dx=-1/2$', punkte:2 },
+          { kriterium:'Kettenregel $dz/dx=f_x+f_y\\cdot dy/dx$ korrekt angesetzt (totale, nicht partielle Ableitung)', punkte:2 },
+          { kriterium:`$f_x=2x=0$, $f_y=${2*a}y=${2*a}$ an $(0,1)$, Endergebnis $dz/dx=-${a}$ korrekt`, punkte:2 }
+        ],
+        loesung: `$g_x=1,\\ g_y=2y$. An $(0,1)$: $g_y=2\\neq0$ ⇒ Satz anwendbar, $dy/dx=-g_x/g_y=-1/2$.
+$f_x=2x,\\ f_y=${2*a}y$. An $(0,1)$: $f_x=0,\\ f_y=${2*a}$.
+Totale Ableitung: $\\dfrac{dz}{dx}=f_x+f_y\\cdot\\dfrac{dy}{dx}=0+${2*a}\\cdot(-\\tfrac12)=-${a}$.`,
+        hinweise: ['Zwei Schritte: erst $dy/dx$ via implizitem Funktionensatz, dann Kettenregel für $z=f(x,y(x))$.', 'Der Term $f_y\\cdot dy/dx$ ist genau der Teil, der bei „partiell statt total" verloren geht.']
+      };
+    }
+  },
+
+  /* ---------- Implizite DGL-Lösungen ---------- */
+  {
+    id: 'impldgl-kurz1', topicId:'implizite-dgl', typ:'kurz', niveau:2, punkte:2,
+    subskills:['integration'], quelle:'eigene Aufgabe',
+    gen(rng){
+      const b = rngPick(rng, [1,2,3]);
+      const erwartetWert = b*b;
+      return {
+        params:{ b },
+        frage: `Die separierbare DGL $y\'=x/y$ mit $y(0)=${b}$ hat implizite Lösung $y^2-x^2=K$. Bestimmen Sie $K$. (Zahl)`,
+        erwartetWert,
+        loesung: `Trennung: $y\\,dy=x\\,dx$, integriert $\\tfrac{y^2}{2}=\\tfrac{x^2}{2}+\\tilde C \\Rightarrow y^2-x^2=2\\tilde C=:K$.
+Einsetzen $x=0,\\ y=${b}$: $K=${b}^2-0=${erwartetWert}$.`,
+        hinweise: ['Trenne die Variablen: $y\\,dy=x\\,dx$, dann beide Seiten integrieren.', 'Setze die Anfangsbedingung direkt in die implizite Form ein — nicht erst nach $y$ auflösen.']
+      };
+    }
+  },
+  {
+    id: 'impldgl-frei1', topicId:'implizite-dgl', typ:'frei', niveau:3, punkte:8,
+    subskills:['ansatz','exaktheit'], quelle:'eigene Aufgabe',
+    gen(rng){
+      const a = rngPick(rng, [1,2,3]);
+      const b = rngPick(rng, [1,2]);
+      return {
+        params:{ a, b },
+        frage: `Lösen Sie die DGL $2xy\\,dx+(x^2+${a})\\,dy=0$ mit $y(0)=${b}$ implizit. Zeigen Sie zuerst, dass die Gleichung exakt ist.`,
+        rubrik: [
+          { kriterium:`Exaktheit geprüft: $M_y=2x=N_x$ ✓`, punkte:2 },
+          { kriterium:'$\\Phi_x=M$ integriert: $\\Phi=x^2y+h(y)$ korrekt', punkte:2 },
+          { kriterium:`$\\Phi_y=N$ verwendet: $h\'(y)=${a}\\Rightarrow h(y)=${a}y$ korrekt`, punkte:2 },
+          { kriterium:`Anfangsbedingung eingesetzt: $C=${a*b}$ korrekt, Lösung $y(x^2+${a})=${a*b}$`, punkte:2 }
+        ],
+        loesung: `$M=2xy,\\ N=x^2+${a}$. Exaktheit: $M_y=2x=N_x$ ✓.
+$\\Phi_x=M=2xy\\Rightarrow\\Phi=x^2y+h(y)$.
+$\\Phi_y=x^2+h\'(y)\\stackrel{!}{=}N=x^2+${a}\\Rightarrow h\'(y)=${a}\\Rightarrow h(y)=${a}y$.
+$\\Phi(x,y)=x^2y+${a}y=y(x^2+${a})$. Lösung: $y(x^2+${a})=C$.
+$y(0)=${b}$: $C=${b}\\cdot${a}=${a*b}$. Implizite Lösung: $y(x^2+${a})=${a*b}$.`,
+        hinweise: ['Prüfe zuerst $M_y=N_x$ — ohne das ist der Potentialansatz nicht gerechtfertigt.', 'Integriere $\\Phi_x=M$ nach $x$; die "Integrationskonstante" ist hier eine Funktion $h(y)$, nicht eine Zahl.']
+      };
+    }
+  },
+
+  /* ---------- Lagrange ---------- */
+  {
+    id: 'lagrange-mc1', topicId:'lagrange', typ:'MC', niveau:1, punkte:2,
+    subskills:['regularitaet'], quelle:'eigene Aufgabe (Muster: Gehege)',
+    gen(rng){
+      const options = [
+        { id:'A', text:'$\\nabla g(x)\\neq0$ am Kandidatenpunkt (Regularität)' },
+        { id:'B', text:'$f$ muss konvex sein' },
+        { id:'C', text:'$g$ muss linear sein' },
+        { id:'D', text:'$\\lambda$ muss positiv sein' }
+      ];
+      return {
+        frage: `Welche zusätzliche Bedingung ist bei $\\nabla f=\\lambda\\nabla g$ zu prüfen, damit die Lagrange-Bedingung tatsächlich notwendig für ein Extremum ist?`,
+        options, korrekt:'A',
+        loesung: `A. Ohne $\\nabla g\\neq0$ (Regularität der Nebenbedingung) ist die Herleitung von $\\nabla f=\\lambda\\nabla g$ nicht gültig — analog zur Regularität bei Tangentialräumen.`,
+        hinweise: ['Die Bedingung betrifft die Nebenbedingung $g$, nicht die Zielfunktion $f$.', 'Vergleiche mit der Regularitätsbedingung bei Untermannigfaltigkeiten — es ist dieselbe Idee.']
+      };
+    }
+  },
+  {
+    id: 'lagrange-kurz1', topicId:'lagrange', typ:'kurz', niveau:2, punkte:2,
+    subskills:['ansatz'], quelle:'eigene Aufgabe (Muster: Gehege)',
+    gen(rng){
+      const S = rngPick(rng, [100,120,200,240]);
+      const erwartetWert = (S*S)/4;
+      return {
+        params:{ S },
+        frage: `Wie im Gehege-Beispiel: maximieren Sie $f(x,y)=xy$ unter $x+y=${S}$ mit Lagrange. Bestimmen Sie den maximalen Wert von $f$. (Zahl)`,
+        erwartetWert,
+        loesung: `$\\nabla f=(y,x)$, $\\nabla g=(1,1)\\Rightarrow y=x=\\lambda$. Mit $x+y=${S}$: $x=y=${S}/2=${S/2}$.
+$f_{max}=${S/2}\\cdot${S/2}=${erwartetWert}$.`,
+        hinweise: ['$\\nabla f=\\lambda\\nabla g$ liefert hier direkt $x=y$.', 'Setze $x=y$ in die Nebenbedingung ein, um beide Werte zu bestimmen.']
+      };
+    }
+  },
+  {
+    id: 'lagrange-frei1', topicId:'lagrange', typ:'frei', niveau:3, punkte:8,
+    subskills:['ansatz','regularitaet','klassifikation'], quelle:'eigene Aufgabe',
+    gen(rng){
+      const k = rngPick(rng, [1,2,3]);
+      const k2x2 = 2*k*k;
+      return {
+        params:{ k },
+        frage: `Bestimmen Sie mit Lagrange die Extrema von $f(x,y)=x+y$ unter der Nebenbedingung $x^2+y^2=${k2x2}$. Prüfen Sie die Regularität und klassifizieren Sie die Kandidaten durch Vergleich der Funktionswerte.`,
+        rubrik: [
+          { kriterium:'$\\nabla f=\\lambda\\nabla g$ korrekt aufgestellt: $1=2\\lambda x,\\ 1=2\\lambda y$', punkte:2 },
+          { kriterium:'Daraus $x=y$ gefolgert, mit Begründung dass $\\lambda\\neq0$', punkte:2 },
+          { kriterium:`Beide Kandidaten $(${k},${k})$ und $(-${k},-${k})$ korrekt aus der Nebenbedingung bestimmt`, punkte:2 },
+          { kriterium:`Klassifikation durch Wertevergleich: Max $${2*k}$ bei $(${k},${k})$, Min $-${2*k}$ bei $(-${k},-${k})$, Regularität begründet`, punkte:2 }
+        ],
+        loesung: `$\\nabla f=(1,1)$, $\\nabla g=(2x,2y)$. Lagrange: $1=2\\lambda x,\\ 1=2\\lambda y\\Rightarrow x=y$ (wäre $\\lambda=0$, stünde $1=0$ — Widerspruch, also $\\lambda\\neq0$).
+Einsetzen in $x^2+y^2=${k2x2}$: $2x^2=${k2x2}\\Rightarrow x=\\pm${k}$. Kandidaten: $(${k},${k})$, $(-${k},-${k})$.
+$f(${k},${k})=${2*k}$, $f(-${k},-${k})=-${2*k}$. Nebenbedingung ist kompakt (Kreis) ⇒ Max/Min existieren sicher: Maximum $${2*k}$, Minimum $-${2*k}$.
+Regularität: $\\nabla g=(2x,2y)\\neq(0,0)$ überall auf dem Kreis (der Ursprung liegt nicht darauf).`,
+        hinweise: ['Zeige zuerst, warum $\\lambda=0$ nicht möglich ist — das rechtfertigt $x=y$.', 'Da die Nebenbedingung ein Kreis (kompakt) ist, existieren Max und Min garantiert — Wertevergleich reicht zur Klassifikation.']
+      };
+    }
+  },
+
+  /* ---------- PDG explizit ---------- */
+  {
+    id: 'pdg-mc1', topicId:'pdg-explizit', typ:'MC', niveau:1, punkte:2,
+    subskills:['klassifikation'], quelle:'eigene Aufgabe',
+    gen(rng){
+      const faelle = [
+        { A:1,B:0,C:-1, gl:'u_{xx}-u_{yy}=0', name:'Wellengleichung' },
+        { A:1,B:0,C:1,  gl:'u_{xx}+u_{yy}=0', name:'Laplace-Gleichung' },
+        { A:1,B:2,C:1,  gl:'u_{xx}+2u_{xy}+u_{yy}=0', name:'entarteter Fall' }
+      ];
+      const idx = rngInt(rng, 0, faelle.length-1);
+      const f = faelle[idx];
+      const disc = f.B*f.B - 4*f.A*f.C;
+      const typ = disc>0?'hyperbolisch':(disc===0?'parabolisch':'elliptisch');
+      const options=[{id:'A',text:'hyperbolisch'},{id:'B',text:'parabolisch'},{id:'C',text:'elliptisch'},{id:'D',text:'keine Klassifikation möglich'}];
+      const korrekt = options.find(o=>o.text===typ).id;
+      return {
+        frage: `Klassifizieren Sie die PDG $${f.gl}$ (${f.name}).`,
+        options, korrekt,
+        loesung: `Mit $A=${f.A}$, $B=${f.B}$, $C=${f.C}$: Diskriminante $B^2-4AC=${disc}$, also ${disc>0?'$>0$ ⇒ hyperbolisch':(disc===0?'$=0$ ⇒ parabolisch':'$<0$ ⇒ elliptisch')}.
+Hinweis: Terme 1. Ordnung (wie $u_t$ in der Wärmeleitungsgleichung $u_t=ku_{xx}$) beeinflussen die Klassifikation nicht — nur $A$, $B$, $C$ zählen.`,
+        hinweise: ['Setze die Koeffizienten in $B^2-4AC$ ein — wie bei der Diskriminante einer quadratischen Gleichung.', 'positiv = hyperbolisch (Wellen), null = parabolisch (Diffusion), negativ = elliptisch (Gleichgewicht).']
+      };
+    }
+  },
+  {
+    id: 'pdg-kurz1', topicId:'pdg-explizit', typ:'kurz', niveau:2, punkte:2,
+    subskills:['charakteristiken'], quelle:'eigene Aufgabe',
+    gen(rng){
+      const c = rngPick(rng, [1,2,3]);
+      const erwartetWert = c*c;
+      return {
+        params:{ c },
+        frage: `Lösen Sie $u_t+${c}u_x=0$ mit $u(x,0)=x^2$. Berechnen Sie $u(2\\cdot${c},\\,1)$. (Zahl)`,
+        erwartetWert,
+        loesung: `Charakteristiken $x-${c}t=$const $\\Rightarrow u(x,t)=\\varphi(x-${c}t)$ mit $\\varphi(s)=s^2$, also $u(x,t)=(x-${c}t)^2$.
+An $(2\\cdot${c},1)$: $u=(2\\cdot${c}-${c}\\cdot1)^2=(${c})^2=${erwartetWert}$.`,
+        hinweise: ['Ansatzpunkt: Charakteristikengleichung $dx/dt=${c}$, also $x-${c}t=$const.', 'Setze die Anfangsbedingung $\\varphi(s)=s^2$ direkt in $\\varphi(x-${c}t)$ ein.']
+      };
+    }
+  },
+  {
+    id: 'pdg-frei1', topicId:'pdg-explizit', typ:'frei', niveau:3, punkte:8,
+    subskills:['charakteristiken'], quelle:'eigene Aufgabe',
+    gen(rng){
+      const c = rngPick(rng, [1,2,3]);
+      return {
+        params:{ c },
+        frage: `Lösen Sie die Wellengleichung $u_{tt}=${c}^2u_{xx}$ mit $u(x,0)=\\sin(x)$, $u_t(x,0)=0$ mittels d\'Alembert-Formel. Vereinfachen Sie das Ergebnis so weit wie möglich.`,
+        rubrik: [
+          { kriterium:`d\'Alembert-Formel korrekt mit $\\varphi(x)=\\sin x$, $\\psi=0$ aufgestellt`, punkte:2 },
+          { kriterium:'Term mit $\\psi$-Integral korrekt als $0$ erkannt', punkte:1 },
+          { kriterium:`$u(x,t)=\\tfrac12[\\sin(x+${c}t)+\\sin(x-${c}t)]$ korrekt hingeschrieben`, punkte:2 },
+          { kriterium:`Vereinfachung zu $\\sin(x)\\cos(${c}t)$ via Summenformel korrekt`, punkte:3 }
+        ],
+        loesung: `d\'Alembert: $u(x,t)=\\tfrac12[\\varphi(x+${c}t)+\\varphi(x-${c}t)]+\\tfrac1{2\\cdot${c}}\\int_{x-${c}t}^{x+${c}t}\\psi(s)\\,ds$ mit $\\varphi(x)=\\sin x$, $\\psi=0$.
+Das Integral verschwindet, also $u(x,t)=\\tfrac12[\\sin(x+${c}t)+\\sin(x-${c}t)]$.
+Summenformel $\\sin A+\\sin B=2\\sin(\\tfrac{A+B}2)\\cos(\\tfrac{A-B}2)$ mit $A=x+${c}t,\\ B=x-${c}t$: $\\tfrac{A+B}2=x$, $\\tfrac{A-B}2=${c}t$.
+$u(x,t)=\\tfrac12\\cdot2\\sin(x)\\cos(${c}t)=\\sin(x)\\cos(${c}t)$.`,
+        hinweise: ['Schreib zuerst die vollständige d\'Alembert-Formel mit beiden Termen hin, bevor du $\\psi=0$ einsetzt.', 'Die Summenformel für $\\sin A+\\sin B$ vereinfacht das Ergebnis erheblich — lohnt sich hier.']
+      };
+    }
+  }
+];
+
+/* ============================================================
+   5b. DATA — BEISPIELE  (durchgerechnetes Musterbeispiel je Thema,
+   Lösung standardmässig eingeklappt: Intuition → Methode → dann erst Lösung)
+   ============================================================ */
+const BEISPIELE = {
+  'extrema-hesse': {
+    frage: 'Bestimme und klassifiziere alle kritischen Punkte von $f(x,y)=x^3-3x+y^2$.',
+    loesung: `$\\nabla f=(3x^2-3,\\;2y)=0 \\Rightarrow x=\\pm1,\\;y=0$. Kritische Punkte: $(1,0)$ und $(-1,0)$.
+$H=\\begin{pmatrix}6x&0\\\\0&2\\end{pmatrix}$.
+$(1,0)$: $\\det H=12>0$, $f_{xx}=6>0$ ⇒ <strong>lokales Minimum</strong>.
+$(-1,0)$: $\\det H=-12<0$ ⇒ <strong>Sattelpunkt</strong>.
+Beachte: beide Fälle treten hier auf — genau darum ist $\\det H$ zuerst zu prüfen, $f_{xx}$ erst danach.`
+  },
+  'integralsaetze': {
+    frage: 'Berechne $\\oint_C F\\cdot d\\vec{s}$ für $F(x,y)=(0,\\,x^2)$, $C$ = positiv orientierter Einheitskreis.',
+    loesung: `Green: $P=0$, $Q=x^2$, also $Q_x-P_y=2x$.
+$\\oint_C F\\cdot d\\vec s=\\iint_D 2x\\,dA$ über die Einheitskreisscheibe.
+<strong>Symmetrie-Abkürzung:</strong> $D$ ist symmetrisch bzgl. $x\\mapsto-x$, der Integrand $2x$ ist ungerade in $x$ ⇒ das Integral ist $0$.
+Ergebnis: $\\oint_C F\\cdot d\\vec s=0$. (Ohne Green müsstest du hier parametrisieren und ein trigonometrisches Integral ausrechnen — der Symmetrie-Blick spart die ganze Rechnung.)`
+  },
+  'tangentialraum': {
+    frage: 'Sei $M=\\{(x,y,z):x^2+y^2-z=0\\}$ (Paraboloid), $p=(1,1,2)$. Zeige, dass $M$ nahe $p$ eine UMF ist, und gib eine Basis von $T_pM$ an.',
+    loesung: `$g(x,y,z)=x^2+y^2-z$, $g(p)=1+1-2=0$ ✓, $g\\in C^\\infty$.
+$Dg=(2x,\\,2y,\\,-1)$, also $Dg(p)=(2,2,-1)\\neq0$ ⇒ $\\operatorname{rang}=1$ ⇒ UMF der Dimension $3-1=2$.
+$T_pM=\\ker Dg(p)=\\{v:2v_1+2v_2-v_3=0\\}$.
+Basis: $v_3$ aus den anderen ausdrücken: $v_3=2v_1+2v_2$. Mit $(v_1,v_2)=(1,0)$ bzw. $(0,1)$:
+$\\{(1,0,2),\\,(0,1,2)\\}$. Probe: $2\\cdot1+0-2=0$ ✓, $0+2-2=0$ ✓.`
+  },
+  'transformationsformel': {
+    frage: 'Berechne $\\iint_A \\frac{1}{x^2+y^2}\\,dA$ über den Kreisring $A=\\{1\\le x^2+y^2\\le 4\\}$.',
+    loesung: `<strong>Gebiet zuerst:</strong> Kreisring ⇒ Polarkoordinaten, $\\psi(r,\\theta)=(r\\cos\\theta,r\\sin\\theta)$, $|\\det D\\psi|=r$.
+Neues Gebiet ist ein <em>Rechteck</em>: $1\\le r\\le2$, $0\\le\\theta\\le2\\pi$.
+$\\iint_A\\frac{1}{x^2+y^2}dA=\\int_0^{2\\pi}\\!\\!\\int_1^2\\frac{1}{r^2}\\cdot r\\,dr\\,d\\theta=\\int_0^{2\\pi}\\!\\!\\int_1^2\\frac{dr}{r}\\,d\\theta=2\\pi\\ln 2$.
+Der Faktor $r$ kürzt hier ein $r$ im Nenner weg — typisch, und genau der Grund, warum man ihn nicht vergessen darf.`
+  },
+  'system-uau': {
+    frage: 'Löse $U\'=AU$ mit $A=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$, $U(0)=\\begin{pmatrix}2\\\\0\\end{pmatrix}$.',
+    loesung: `$\\det(A-\\lambda I)=\\lambda^2-1=0\\Rightarrow\\lambda_{1,2}=\\pm1$.
+<strong>Kontrolle:</strong> $\\lambda_1+\\lambda_2=0=\\operatorname{tr}A$ ✓, $\\lambda_1\\lambda_2=-1=\\det A$ ✓.
+$\\lambda=1$: $(A-I)v=0\\Rightarrow -v_1+v_2=0\\Rightarrow v=(1,1)$.
+$\\lambda=-1$: $v_1+v_2=0\\Rightarrow v=(1,-1)$.
+$U(t)=c_1e^{t}\\binom{1}{1}+c_2e^{-t}\\binom{1}{-1}$.
+$U(0)=\\binom{c_1+c_2}{c_1-c_2}=\\binom{2}{0}\\Rightarrow c_1=c_2=1$.
+$U(t)=e^{t}\\binom{1}{1}+e^{-t}\\binom{1}{-1}$.`
+  },
+  'taylor-mehrdim': {
+    frage: 'Bestimme das Taylorpolynom 2. Ordnung von $f(x,y)=e^{x}\\sin y$ um $(0,0)$.',
+    loesung: `<strong>Schneller Weg (Reihen multiplizieren):</strong>
+$e^{x}=1+x+\\tfrac{x^2}{2}+\\dots$, $\\sin y=y-\\tfrac{y^3}{6}+\\dots$
+Produkt, alles bis Gesamtgrad 2 behalten: $(1+x)(y)=y+xy$. Also $T_2=y+xy$.
+<strong>Kontrolle über Ableitungen:</strong> $f(0,0)=0$; $f_x=e^x\\sin y\\Rightarrow0$, $f_y=e^x\\cos y\\Rightarrow1$;
+$f_{xx}=e^x\\sin y\\Rightarrow0$, $f_{yy}=-e^x\\sin y\\Rightarrow0$, $f_{xy}=e^x\\cos y\\Rightarrow1$.
+$T_2=0+(0\\cdot x+1\\cdot y)+\\tfrac12(0\\cdot x^2+2\\cdot1\\cdot xy+0\\cdot y^2)=y+xy$ ✓`
+  },
+  'implizite-funktionen': {
+    frage: 'Der Einheitskreis $F(x,y)=x^2+y^2-1=0$ definiert nahe $(0,1)$ eine Funktion $y(x)$. Bestimme $y\'(0)$ — und erkläre, wo das <em>nicht</em> geht.',
+    loesung: `$F_x=2x$, $F_y=2y$. Bei $(0,1)$: $F_y=2\\neq0$ ⇒ Satz anwendbar.
+$y\'=-\\dfrac{F_x}{F_y}=-\\dfrac{2x}{2y}=-\\dfrac{x}{y}$. Bei $(0,1)$: $y\'(0)=0$ — waagrechte Tangente am obersten Punkt, geometrisch plausibel.
+<strong>Wo es scheitert:</strong> in $(\\pm1,0)$ ist $F_y=0$ — dort lässt sich der Kreis nicht als $y(x)$ schreiben (senkrechte Tangente). Genau das ist der Sonderfall, den die Regularitätsbedingung abfängt.`
+  },
+  'implizite-dgl': {
+    frage: 'Löse $y\'=-\\dfrac{x}{y}$ mit $y(0)=2$.',
+    loesung: `Separierbar: $y\\,dy=-x\\,dx$.
+Integrieren: $\\tfrac{y^2}{2}=-\\tfrac{x^2}{2}+\\tilde C \\Rightarrow x^2+y^2=C$.
+$y(0)=2$: $0+4=C\\Rightarrow C=4$.
+<strong>Implizite Lösung:</strong> $x^2+y^2=4$ — Kreise um den Ursprung.
+Auflösen ginge hier ($y=\\sqrt{4-x^2}$, oberer Ast wegen $y(0)=2>0$), ist aber nicht nötig: die implizite Form ist eine vollständige Antwort und zeigt die Struktur besser.`
+  },
+  'lagrange': {
+    frage: 'Minimiere $f(x,y)=x^2+y^2$ unter der Nebenbedingung $x+y=2$.',
+    loesung: `$\\nabla f=(2x,2y)$, $\\nabla g=(1,1)$ mit $g=x+y-2$.
+Lagrange: $2x=\\lambda$, $2y=\\lambda\\Rightarrow x=y$.
+<strong>Nebenbedingung einsetzen</strong> (der Schritt, der am häufigsten vergessen wird): $x+y=2\\Rightarrow x=y=1$.
+$f(1,1)=2$.
+Regularität: $\\nabla g=(1,1)\\neq0$ überall ✓.
+Geometrisch: gesucht ist der Punkt der Geraden $x+y=2$ mit kleinstem Abstand zum Ursprung — das Lot, und dort ist die Höhenlinie von $f$ (ein Kreis) tangential an die Gerade.`
+  },
+  'pdg-explizit': {
+    frage: 'Löse die Transportgleichung $u_t+2u_x=0$ mit $u(x,0)=e^{-x^2}$.',
+    loesung: `<strong>Ansatzpunkt (immer zuerst):</strong> Charakteristikengleichung $\\dfrac{dx}{dt}=2\\Rightarrow x-2t=\\text{const}$.
+Entlang dieser Geraden ist $u$ konstant, also $u(x,t)=\\varphi(x-2t)$.
+Anfangsbedingung: $u(x,0)=\\varphi(x)=e^{-x^2}$.
+<strong>Lösung:</strong> $u(x,t)=e^{-(x-2t)^2}$.
+Deutung: die Gauss-Glocke wandert unverändert mit Geschwindigkeit $2$ nach rechts. Vorzeichenprobe: bei $t=1$ liegt das Maximum bei $x=2$ ✓ (nicht bei $x=-2$).`
+  }
+};
+
+function aufgabeById(id){ return AUFGABEN.find(a => a.id === id); }
+function topicById(id){ return TOPICS.find(t => t.id === id); }
+function aufgabeRng(sessionSeed, aufgabeId){ return rngFromString(sessionSeed+':'+aufgabeId); }
+
+/* ============================================================
+   6. VIEWS
+   ============================================================ */
+const EXAM_DATE = new Date('2026-08-21T14:00:00');
+
+function updateCountdown(){
+  const el = document.getElementById('countdown');
+  if (!el) return;
+  const diffMs = EXAM_DATE - new Date();
+  if (diffMs <= 0){ el.textContent = 'Prüfung läuft / vorbei'; return; }
+  const days = Math.floor(diffMs / 86400000);
+  const hrs = Math.floor((diffMs % 86400000) / 3600000);
+  el.textContent = `noch ${days} Tage ${hrs} Std. bis 21.08.`;
+}
+
+function navHtml(){
+  const items = [
+    ['dashboard','Dashboard'], ['kurs','Kurs'], ['training','Training'],
+    ['pruefung','Prüfung'], ['diagnose','Diagnose'], ['fehler','Fehlerprofil'], ['zf','ZF-Baukasten']
+  ];
+  return items.map(([id,label]) =>
+    `<button data-action="nav" data-view="${id}" aria-current="${state.view===id}">${label}</button>`
+  ).join('');
+}
+
+function sliceNotice(){
+  const banner = storageOk ? '' :
+    `<div class="badge-slice" style="background:rgba(156,74,59,.12);color:var(--warn);border-color:rgba(156,74,59,.4)">Speichern nicht möglich (privater Modus oder voller Browserspeicher). Fortschritt gilt nur für diese Sitzung.</div>`;
+  return banner + `<div class="badge-slice">${TOPICS.length} Themen · ${AUFGABEN.length} Aufgaben · ${AUFGABEN.reduce((s,a)=>s+a.punkte,0)} Punkte</div>`;
+}
+
+function masteryPct(topicId){
+  const t = state.profile.topicMastery[topicId];
+  if (!t) return 0;
+  return Math.round(Math.max(0, Math.min(1, t.ema)) * 100);
+}
+
+function schwaechsteThemen(n){
+  return TOPICS.slice()
+    .sort((a,b) => (masteryPct(a.id) - masteryPct(b.id)) || (a.prioritaet - b.prioritaet))
+    .slice(0, n);
+}
+
+function renderDashboard(){
+  const schwach = schwaechsteThemen(3);
+  return `
+    ${sliceNotice()}
+    <div class="blatt">
+      <div class="eyebrow">Heute</div>
+      <h2>Woran du zuerst arbeiten solltest</h2>
+      <p class="small">Sortiert nach Beherrschung und Priorität aus deinem Fehlerprofil.</p>
+      ${schwach.map(t => `
+        <div style="margin:14px 0">
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">
+            <strong>${t.titel}</strong><span class="small">${masteryPct(t.id)}%</span>
+          </div>
+          <div class="progress-outer"><div class="progress-inner" style="width:${masteryPct(t.id)}%"></div></div>
+          <div class="btn-row">
+            <button class="btn" data-action="startTraining" data-topic="${t.id}">Training</button>
+            <button class="btn secondary" data-action="openTopicFromDash" data-topic="${t.id}">Lernkarte</button>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="grid cols-3">
+      <div class="blatt blatt-2">
+        <div class="eyebrow">Fehlerprofil</div>
+        <h3>${state.fehler.length}</h3>
+        <p class="small">erfasste Fehler</p>
+        <button class="btn ghost" data-action="nav" data-view="fehler">Ansehen</button>
+      </div>
+      <div class="blatt blatt-2">
+        <div class="eyebrow">ZF-Baukasten</div>
+        <h3>${Object.values(state.zf.chosen).filter(Boolean).length} / ${TOPICS.length}</h3>
+        <p class="small">Zeilen gewählt</p>
+        <button class="btn ghost" data-action="nav" data-view="zf">Öffnen</button>
+      </div>
+      <div class="blatt blatt-2">
+        <div class="eyebrow">Prüfung</div>
+        <h3>${AUFGABEN.reduce((s,a)=>s+a.punkte,0)} P.</h3>
+        <p class="small">im Aufgabenpool</p>
+        <button class="btn ghost" data-action="nav" data-view="pruefung">Simulation</button>
+      </div>
+    </div>`;
+}
+
+function renderKurs(){
+  if (state.topicId){
+    const t = topicById(state.topicId);
+    const lk = t.lernkarte;
+    return `
+      <button class="btn ghost" data-action="nav" data-view="kurs">← Themen</button>
+      <div class="blatt" style="margin-top:12px">
+        <div class="eyebrow">${t.kurs} · Lernkarte</div>
+        <h2>${t.titel}</h2>
+        <div class="env">
+          <span class="env-label">Intuition</span>
+          <p style="margin:0">${lk.intuition}</p>
+        </div>
+        <div class="env satz">
+          <span class="env-label">Methode</span>
+          <ol style="margin:4px 0 0;padding-left:20px">${lk.methode.map(m=>`<li>${m}</li>`).join('')}</ol>
+        </div>
+        ${lk.haeufigeFehler.map(f=>`<div class="env achtung"><span class="env-label">Häufiger Fehler</span><strong>${f.fehler}</strong><br>${f.korrekturregel}</div>`).join('')}
+        ${BEISPIELE[t.id] ? `
+        <div class="env beispiel">
+          <span class="env-label">Beispiel</span>
+          <p style="margin:0 0 6px">${BEISPIELE[t.id].frage}</p>
+          <details>
+            <summary>Lösung anzeigen</summary>
+            <div style="margin-top:8px">${BEISPIELE[t.id].loesung.split('\n').map(z=>`<p style="margin:4px 0">${z}</p>`).join('')}</div>
+          </details>
+        </div>` : ''}
+        <div class="env merksatz">
+          <span class="env-label">Für dein handschriftliches ZF-Blatt</span>
+          <p style="margin:0;font-family:var(--font-mono);font-size:.85rem">${lk.zfZeile}</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn" data-action="startTraining" data-topic="${t.id}">Aufgaben zu diesem Thema</button>
+        </div>
+        <p class="small" style="margin-top:14px">Quellen: ${t.quellen.join(' · ')}</p>
+      </div>`;
+  }
+  return `
+    ${sliceNotice()}
+    <div class="grid cols-2">
+      ${TOPICS.map(t => `
+        <div class="blatt">
+          <div class="eyebrow">${t.kurs}${t.prioritaet===1?' · <span style="color:var(--red)">Priorität</span>':''}</div>
+          <h3>${t.titel}</h3>
+          <p class="small">Beherrschung: ${masteryPct(t.id)}%</p>
+          <button class="btn" data-action="openTopic" data-topic="${t.id}">Öffnen</button>
+        </div>`).join('')}
+    </div>`;
+}
+
+function startTraining(topicId){
+  const queue = AUFGABEN.filter(a => a.topicId === topicId).map(a => a.id);
+  setState({ view:'training', topicId, training:{ queue, idx:0, hintLevel:0, result:null, seed: rngFromString(topicId+':'+Date.now())() } });
+}
+
+function currentTrainingAufgabe(){
+  const tr = state.training;
+  const def = aufgabeById(tr.queue[tr.idx]);
+  const sessionSeed = 'training:'+state.topicId+':'+tr.seed;
+  const rng = aufgabeRng(sessionSeed, def.id);
+  return { def, inst: def.gen(rng) };
+}
+
+function renderTraining(){
+  if (!state.training) return `<div class="empty">Kein aktives Training. Wähle ein Thema im Kurs.</div>`;
+  const tr = state.training;
+  if (tr.idx >= tr.queue.length){
+    return `
+      <div class="blatt"><h2>Training abgeschlossen</h2>
+        <p>${tr.queue.length} Aufgabe(n) bearbeitet.</p>
+        <div class="btn-row">
+          <button class="btn" data-action="startTraining" data-topic="${state.topicId}">Nochmal (neue Zahlen)</button>
+          <button class="btn secondary" data-action="nav" data-view="diagnose">Zur Diagnose</button>
+        </div>
+      </div>`;
+  }
+  const { def, inst } = currentTrainingAufgabe();
+  const progress = `Aufgabe ${tr.idx+1} / ${tr.queue.length}`;
+  let body = '';
+
+  if (def.typ === 'MC'){
+    body = inst.options.map(o => {
+      let cls = 'mc-option';
+      if (tr.result){
+        if (o.id === inst.korrekt) cls += ' reveal-right';
+        if (o.id === tr.result.gewaehlt && o.id !== inst.korrekt) cls += ' chosen-wrong';
+      }
+      return `<button class="${cls}" data-action="answerMC" data-opt="${o.id}" ${tr.result?'disabled':''}>${o.id}) ${o.text}</button>`;
+    }).join('');
+  } else if (def.typ === 'kurz'){
+    body = `<input type="text" id="kurzInput" placeholder="z. B. 108" ${tr.result?'disabled':''} value="${tr.result?esc(tr.result.rohtext||''):''}">
+      ${!tr.result ? `<div class="btn-row"><button class="btn" data-action="answerKurz">Prüfen</button></div>` : ''}`;
+  } else {
+    body = `<textarea id="freiInput" placeholder="Vollständige Lösung mit Begründung…" ${tr.result?'disabled':''}>${tr.result?esc(tr.result.rohtext||''):''}</textarea>
+      ${!tr.result ? `<div class="btn-row">
+          <button class="btn" data-action="answerFreiSelbst">Gegen Musterlösung bewerten</button>
+        </div>` : ''}`;
+  }
+
+  let resultBlock = '';
+  if (tr.result){
+    if (def.typ === 'frei' && tr.result.rubrikErgebnis){
+      resultBlock = `<hr class="rule"><strong>${tr.result.punkte}/${def.punkte} Punkte</strong>
+        ${tr.result.rubrikErgebnis.map(r=>`<div class="rubrik-row"><span>${r.erreicht?'✓':'✗'}</span><span>${r.kriterium}${r.kommentar?' — '+esc(r.kommentar):''}</span></div>`).join('')}
+        <p class="small" style="margin-top:8px"><strong>Musterlösung:</strong> ${inst.loesung}</p>`;
+    } else if (def.typ === 'frei'){
+      resultBlock = `<hr class="rule"><p class="small">Selbstbewertung anhand der Musterlösung:</p>
+        <p style="margin-bottom:8px">${inst.loesung}</p>
+        ${inst.rubrik.map((r,i)=>`<div class="rubrik-row"><input type="checkbox" data-action="toggleSelbst" data-idx="${i}" ${tr.result.selbst&&tr.result.selbst[i]?'checked':''}><span>${r.kriterium} (${r.punkte} P.)</span></div>`).join('')}
+        <div class="btn-row"><button class="btn ghost" data-action="weiter">Weiter →</button></div>`;
+    } else {
+      const ok = tr.result.korrekt;
+      resultBlock = `<hr class="rule"><strong style="color:${ok?'var(--green)':'var(--red)'}">${ok?'Richtig':'Nicht richtig'}</strong>
+        <p style="margin-top:6px">${inst.loesung}</p>`;
+    }
+    if (def.typ !== 'frei' || tr.result.rubrikErgebnis){
+      resultBlock += `<div class="btn-row"><button class="btn" data-action="weiter">Weiter →</button></div>`;
+    }
+  }
+
+  const hintBlock = (!tr.result && tr.hintLevel > 0) ?
+    inst.hinweise.slice(0, tr.hintLevel).map(h=>`<div class="hint-box">${h}</div>`).join('') : '';
+  const hintBtn = (!tr.result && tr.hintLevel < inst.hinweise.length) ?
+    `<button class="btn ghost" data-action="hint">Hinweis (${tr.hintLevel}/${inst.hinweise.length})</button>` : '';
+
+  return `
+    <div class="eyebrow">${progress} · ${def.typ.toUpperCase()} · ${def.punkte} Punkte · ${def.subskills.map(s=>`<span class="tag">${s}</span>`).join('')}</div>
+    <div class="blatt" id="aufgabeCard">
+      <p style="font-size:1.02rem">${inst.frage}</p>
+      ${body}
+      ${hintBlock}
+      ${resultBlock}
+    </div>
+    <div class="btn-row">${hintBtn}</div>`;
+}
+
+function renderPruefung(){
+  if (!state.exam){
+    const gesamt = AUFGABEN.reduce((s,a)=>s+a.punkte,0);
+    return `
+      ${sliceNotice()}
+      <div class="blatt">
+        <h2>Prüfungssimulation</h2>
+        <p>Die echte Prüfung ist <strong>handschriftlich</strong> (8 A4-Seiten eigene Notizen, kein Rechner). Rechne auf Papier; danach kannst du pro Aufgabe deine Lösung eintippen und automatisch (KI) bewerten lassen, oder per Musterlösung selbst abhaken.</p>
+        <p class="small">Aktuell im Pool: ${AUFGABEN.length} Aufgaben über ${TOPICS.length} Themen, ${gesamt} Punkte. MC-Block zuerst, dann Rechen- und Beweisaufgaben — wie in den Prüfungen 2024–2026.</p>
+        <div class="btn-row">
+          <button class="btn" data-action="startExam" data-mins="60">Kurzprobe (60 min)</button>
+          <button class="btn secondary" data-action="startExam" data-mins="240">Vollsimulation (240 min)</button>
+        </div>
+      </div>`;
+  }
+  const ex = state.exam;
+  if (ex.submitted){
+    const total = ex.items.reduce((s,it)=>s+aufgabeById(it.aufgabeId).punkte,0);
+    const erreicht = ex.items.reduce((s,it)=>s + ((it.antwort && it.antwort.punkte) || 0), 0);
+    const prozent = total ? Math.round(erreicht/total*100) : 0;
+    return `
+      <div class="blatt">
+        <h2>Ergebnis</h2>
+        <p><strong>${erreicht} / ${total} Punkte</strong> (${prozent}%)</p>
+        <div class="progress-outer"><div class="progress-inner" style="width:${prozent}%"></div></div>
+        <p class="small" style="margin-top:10px">MC- und Kurzaufgaben sind automatisch bewertet. Freitextaufgaben bewertest du unten selbst anhand der Musterlösung — hak jedes erfüllte Rubrik-Kriterium ab.</p>
+        <div class="btn-row"><button class="btn" data-action="resetExam">Neue Probe</button></div>
+      </div>
+      ${ex.items.map((it, i) => {
+        const def = aufgabeById(it.aufgabeId);
+        const p = (it.antwort && it.antwort.punkte) || 0;
+        if (def.typ === 'frei'){
+          return `<div class="blatt blatt-2">
+            <div class="eyebrow">Aufgabe ${i+1} · Freitext · ${p}/${def.punkte} P.</div>
+            <p>${it.inst.frage}</p>
+            <div class="env satz"><span class="env-label">Musterlösung</span>
+              ${it.inst.loesung.split('\n').map(z=>`<p style="margin:4px 0">${z}</p>`).join('')}</div>
+            ${it.inst.rubrik.map((r,ri)=>`<div class="rubrik-row">
+              <input type="checkbox" data-action="examSelbst" data-item="${i}" data-idx="${ri}" ${it.antwort&&it.antwort.selbst&&it.antwort.selbst[ri]?'checked':''}>
+              <span>${r.kriterium} (${r.punkte} P.)</span></div>`).join('')}
+          </div>`;
+        }
+        return `<div class="blatt blatt-2">
+          <div class="eyebrow">Aufgabe ${i+1} · ${def.typ.toUpperCase()} · ${p}/${def.punkte} P.</div>
+          <p>${it.inst.frage}</p>
+          <div class="env"><span class="env-label">Lösung</span><p style="margin:0">${it.inst.loesung}</p></div>
+        </div>`;
+      }).join('')}`;
+  }
+  const it = ex.items[ex.idx];
+  const def = aufgabeById(it.aufgabeId);
+  const inst = it.inst;
+  let body = '';
+  if (def.typ === 'MC'){
+    body = inst.options.map(o=>`<button class="mc-option ${it.antwort&&it.antwort.gewaehlt===o.id?'chosen-right':''}" data-action="examAnswerMC" data-opt="${o.id}">${o.id}) ${o.text}</button>`).join('');
+  } else if (def.typ === 'kurz'){
+    body = `<input type="text" id="examKurzInput" value="${it.antwort?esc(it.antwort.rohtext||''):''}" placeholder="Zahl eintippen (optional, sonst auf Papier)">`;
+  } else {
+    body = `<textarea id="examFreiInput" placeholder="Optional eintippen für KI-Bewertung — sonst auf Papier lösen.">${it.antwort?esc(it.antwort.rohtext||''):''}</textarea>`;
+  }
+  return `
+    <div class="eyebrow">Aufgabe ${ex.idx+1}/${ex.items.length} · ${def.punkte} P. · <span id="examTimer" style="color:var(--yellow)">${fmtSec(ex.remainingSec)}</span></div>
+    <div class="blatt">
+      <p style="font-size:1.02rem">${inst.frage}</p>
+      ${body}
+      <div class="btn-row">
+        ${ex.idx>0?'<button class="btn ghost" data-action="examPrev">← Zurück</button>':''}
+        ${def.typ!=='MC'?'<button class="btn secondary" data-action="examSaveTyped">Eingabe merken</button>':''}
+        ${ex.idx<ex.items.length-1?'<button class="btn" data-action="examNext">Weiter →</button>':'<button class="btn" data-action="examFinish">Abgeben &amp; auswerten</button>'}
+      </div>
+    </div>`;
+}
+
+function renderDiagnose(){
+  const mitDaten = TOPICS.filter(t => state.profile.topicMastery[t.id]);
+  if (!mitDaten.length) return `<div class="empty">Noch keine Daten. Starte ein Training.</div>`;
+  return mitDaten.map(t => {
+    const tm = state.profile.topicMastery[t.id];
+    return `
+    <div class="blatt">
+      <div class="eyebrow">${t.kurs}</div>
+      <h2>${t.titel}</h2>
+      <p class="small">Gesamt: ${Math.round(tm.ema*100)}% · ${tm.versuche} Versuche</p>
+      <div class="progress-outer"><div class="progress-inner" style="width:${Math.round(tm.ema*100)}%"></div></div>
+      <h3 style="margin-top:18px;font-size:.95rem">Nach Teilkompetenz</h3>
+      ${Object.entries(tm.subskills||{}).map(([sk,v])=>`
+        <div style="margin-bottom:8px">
+          <div class="small">${sk} — ${Math.round(v.ema*100)}% (${v.versuche}×)</div>
+          <div class="progress-outer"><div class="progress-inner" style="width:${Math.round(v.ema*100)}%"></div></div>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function renderFehler(){
+  if (!state.fehler.length) return `<div class="empty">Noch keine erfassten Fehler — gut so, oder noch nicht genug geübt.</div>`;
+  const byType = {};
+  state.fehler.forEach(f => { byType[f.fehlerTyp||'unbekannt'] = (byType[f.fehlerTyp||'unbekannt']||0)+1; });
+  return `
+    <div class="blatt">
+      <h2>Übersicht</h2>
+      ${Object.entries(byType).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="tag warn">${k} × ${v}</span>`).join('')}
+    </div>
+    ${state.fehler.slice(0,50).map(f => `
+      <div class="blatt blatt-2">
+        <div class="eyebrow">${new Date(f.ts).toLocaleDateString('de-CH')} · ${f.topicId}</div>
+        <p><span class="tag warn">${f.fehlerTyp||'—'}</span></p>
+        <p class="small">${f.korrekturregel||''}</p>
+      </div>`).join('')}`;
+}
+
+const EST_ZEILEN_PRO_SEITE = 32;
+function renderZf(){
+  const chosen = state.zf.chosen;
+  const zeilen = TOPICS.filter(t => chosen[t.id]).length;
+  const seiten = zeilen / EST_ZEILEN_PRO_SEITE;
+  const overBudget = seiten > 8;
+  return `
+    <div class="blatt">
+      <h2>ZF-Baukasten</h2>
+      <p class="small">Kein Ausdruck erlaubt — du musst von Hand schreiben. Wähle hier, was auf deine 8 Seiten soll; die Zeilen unten sind bewusst kompakt gehalten.</p>
+      <p style="color:${overBudget?'var(--red)':'var(--green)'}"><strong>≈ ${seiten.toFixed(2)} / 8 Seiten</strong> (Schätzung, ${EST_ZEILEN_PRO_SEITE} Zeilen/Seite)</p>
+    </div>
+    ${TOPICS.map(t => `
+      <div class="blatt blatt-2">
+        <div class="rubrik-row">
+          <input type="checkbox" data-action="toggleZf" data-topic="${t.id}" ${chosen[t.id]?'checked':''}>
+          <span><strong>${t.titel}</strong> ${t.prioritaet<=2?'<span class="tag good">Priorität</span>':''}<br>
+          <span style="font-family:var(--font-mono);font-size:.82rem">${t.lernkarte.zfZeile}</span></span>
+        </div>
+      </div>`).join('')}`;
+}
+
+function renderMain(){
+  if (state.loading) return `<div class="empty">Lädt…</div>`;
+  switch(state.view){
+    case 'kurs': return renderKurs();
+    case 'training': return renderTraining();
+    case 'pruefung': return renderPruefung();
+    case 'diagnose': return renderDiagnose();
+    case 'fehler': return renderFehler();
+    case 'zf': return renderZf();
+    default: return renderDashboard();
+  }
+}
+
+function render(){
+  document.getElementById('nav').innerHTML = navHtml();
+  const main = document.getElementById('main');
+  main.innerHTML = renderMain();
+  renderMathIn(main);
+}
+
+/* ============================================================
+   7. INTERAKTIONEN (Event-Delegation)
+   ============================================================ */
+document.addEventListener('click', async (ev) => {
+  const btn = ev.target.closest('[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+
+  if (action === 'nav'){ setState({ view: btn.dataset.view, topicId: (btn.dataset.view==='kurs'?state.topicId:null) }); }
+
+  else if (action === 'openTopic'){ setState({ topicId: btn.dataset.topic }); }
+
+  else if (action === 'openTopicFromDash'){ setState({ view:'kurs', topicId: btn.dataset.topic }); }
+
+  else if (action === 'startTraining'){ startTraining(btn.dataset.topic); }
+
+  else if (action === 'hint'){ state.training.hintLevel++; render(); }
+
+  else if (action === 'answerMC'){
+    const { def, inst } = currentTrainingAufgabe();
+    const gewaehlt = btn.dataset.opt;
+    const korrekt = tier1MC(inst, gewaehlt);
+    state.training.result = { gewaehlt, korrekt };
+    updateMastery(def.topicId, def.subskills, korrekt?1:0);
+    if (!korrekt) logFehler({ topicId: def.topicId, subskills: def.subskills, fehlerTyp:'satzwahl', korrekturregel: inst.loesung, aufgabeId: def.id });
+    render();
+  }
+
+  else if (action === 'answerKurz'){
+    const { def, inst } = currentTrainingAufgabe();
+    const val = document.getElementById('kurzInput').value;
+    const t1 = tier1Kurz(inst, val);
+    const korrekt = t1.pruefbar ? t1.korrekt : false;
+    state.training.result = { rohtext: val, korrekt, unsicher: !t1.pruefbar };
+    updateMastery(def.topicId, def.subskills, korrekt?1:0);
+    if (!korrekt) logFehler({ topicId: def.topicId, subskills: def.subskills, fehlerTyp:'vorzeichen', korrekturregel: inst.loesung, aufgabeId: def.id });
+    render();
+  }
+
+  else if (action === 'answerFreiSelbst'){
+    const val = document.getElementById('freiInput').value;
+    state.training.result = { rohtext: val, selbst: {} };
+    render();
+  }
+
+  else if (action === 'toggleSelbst'){
+    const { def, inst } = currentTrainingAufgabe();
+    const idx = Number(btn.dataset.idx);
+    state.training.result.selbst[idx] = !state.training.result.selbst[idx];
+    const punkte = inst.rubrik.reduce((s,r,i)=> s + (state.training.result.selbst[i]?r.punkte:0), 0);
+    state.training.result.punkte = punkte;
+    const frac = punkte / def.punkte;
+    render();
+    // Mastery erst beim "Weiter" buchen, damit Mehrfachklicks nicht mehrfach zählen
+    state.training.result._pendingFrac = frac;
+  }
+
+  else if (action === 'weiter'){
+    const tr = state.training;
+    if (tr.result && tr.result._pendingFrac !== undefined){
+      const { def } = currentTrainingAufgabe();
+      updateMastery(def.topicId, def.subskills, tr.result._pendingFrac);
+      if (tr.result._pendingFrac < 1) logFehler({ topicId: def.topicId, subskills: def.subskills, fehlerTyp:'konzept', korrekturregel:'Selbstbewertet — Rubrik-Kriterien nochmal ansehen.', aufgabeId: def.id });
+    }
+    tr.idx++; tr.hintLevel = 0; tr.result = null;
+    render();
+  }
+
+  else if (action === 'startExam'){
+    const mins = Number(btn.dataset.mins) || 60;
+    const seed = 'exam:' + Date.now();
+    const rng = rngFromString(seed);
+    const mc = AUFGABEN.filter(a => a.typ === 'MC');
+    const rest = AUFGABEN.filter(a => a.typ !== 'MC').sort(() => rng() - 0.5);
+    const anzahlRest = mins >= 240 ? rest.length : Math.min(4, rest.length);
+    const gewaehlt = mc.concat(rest.slice(0, anzahlRest));
+    const items = gewaehlt.map(def => ({
+      aufgabeId: def.id,
+      inst: def.gen(aufgabeRng(seed, def.id)),
+      antwort: null
+    }));
+    state.exam = { seed, items, idx:0, submitted:false, remainingSec: mins*60 };
+    startExamTimer();
+    render();
+  }
+
+  else if (action === 'examNext'){ state.exam.idx++; render(); }
+  else if (action === 'examPrev'){ state.exam.idx--; render(); }
+
+  else if (action === 'examAnswerMC'){
+    const it = state.exam.items[state.exam.idx];
+    it.antwort = { gewaehlt: btn.dataset.opt };
+    render();
+  }
+
+  else if (action === 'examSaveTyped'){
+    const it = state.exam.items[state.exam.idx];
+    const def = aufgabeById(it.aufgabeId);
+    const fieldId = def.typ === 'kurz' ? 'examKurzInput' : 'examFreiInput';
+    it.antwort = { rohtext: document.getElementById(fieldId).value };
+    render();
+  }
+
+  else if (action === 'examFinish'){
+    clearInterval(state.exam.timerHandle);
+    for (const it of state.exam.items){
+      const def = aufgabeById(it.aufgabeId);
+      if (def.typ === 'MC'){
+        const korrekt = it.antwort && tier1MC(it.inst, it.antwort.gewaehlt);
+        it.antwort = Object.assign(it.antwort||{}, { punkte: korrekt ? def.punkte : 0 });
+      } else if (def.typ === 'kurz'){
+        const t1 = it.antwort ? tier1Kurz(it.inst, it.antwort.rohtext||'') : {pruefbar:false};
+        it.antwort = Object.assign(it.antwort||{}, { punkte: (t1.pruefbar && t1.korrekt) ? def.punkte : 0 });
+      } else if (def.typ === 'frei'){
+        it.antwort = Object.assign(it.antwort||{}, { selbst:{}, punkte:0 });
+      } else {
+        it.antwort = Object.assign(it.antwort||{}, { punkte: 0 });
+      }
+    }
+    state.exam.submitted = true;
+    render();
+  }
+
+  else if (action === 'examSelbst'){
+    const i = Number(btn.dataset.item), ri = Number(btn.dataset.idx);
+    const it = state.exam.items[i];
+    const def = aufgabeById(it.aufgabeId);
+    it.antwort = it.antwort || {};
+    it.antwort.selbst = it.antwort.selbst || {};
+    it.antwort.selbst[ri] = !it.antwort.selbst[ri];
+    it.antwort.punkte = it.inst.rubrik.reduce((s,r,k)=> s + (it.antwort.selbst[k] ? r.punkte : 0), 0);
+    updateMastery(def.topicId, def.subskills, it.antwort.punkte / def.punkte);
+    render();
+  }
+
+  else if (action === 'resetExam'){ state.exam = null; render(); }
+
+});
+
+function startExamTimer(){
+  if (state.exam.timerHandle) clearInterval(state.exam.timerHandle);
+  state.exam.timerHandle = setInterval(() => {
+    if (!state.exam || state.exam.submitted){ clearInterval(state.exam.timerHandle); return; }
+    state.exam.remainingSec--;
+    const el = document.getElementById('examTimer');
+    if (el) el.textContent = fmtSec(state.exam.remainingSec);
+    if (state.exam.remainingSec <= 0){
+      clearInterval(state.exam.timerHandle);
+      document.querySelector('[data-action="examFinish"]')?.click();
+    }
+  }, 1000);
+}
+
+function applyTheme(){
+  const dark = state.profile && state.profile.theme === 'dark';
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  const btn = document.getElementById('themeToggle');
+  if (btn) btn.textContent = dark ? '☀ Helles Design' : '◐ Dunkles Design';
+}
+
+document.getElementById('themeToggle').addEventListener('click', () => {
+  state.profile.theme = (state.profile.theme === 'dark') ? 'light' : 'dark';
+  saveProfile();
+  applyTheme();
+});
+
+document.getElementById('resetBtn').addEventListener('click', async () => {
+  if (!confirm('Wirklich alle lokalen Daten (Fortschritt, Fehlerprofil, ZF-Auswahl) löschen?')) return;
+  ['profil:v1','fehler:v1','zf:v1','fragen:v1'].forEach(k => {
+    try{ window.localStorage.removeItem(k); }catch(e){}
+  });
+  state.profile = defaultProfile(); state.fehler = []; state.zf = { chosen:{} }; state.fragenHistorie = [];
+  applyTheme();
+  render();
+});
+
+/* ============================================================
+   8. BOOT
+   ============================================================ */
+(async function boot(){
+  await loadAll();
+  if (!state.profile.theme){
+    state.profile.theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  applyTheme();
+  state.loading = false;
+  render();
+  updateCountdown();
+  setInterval(updateCountdown, 60000);
+})();
+</script>
+</body>
+</html>
