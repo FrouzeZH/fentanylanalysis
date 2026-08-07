@@ -7,6 +7,7 @@ Prüfung 21.08.2026.
 
 Nach dem Aktivieren von GitHub Pages erreichbar unter
 `https://frouzezh.github.io/fentanylanalysis/`
+
 Eine andere version benoetigt ein Claude Account, um KI features zu aktivieren:
 `https://claude.ai/public/artifacts/a537dd58-149d-4068-8fca-9b1232fb6544`
 
