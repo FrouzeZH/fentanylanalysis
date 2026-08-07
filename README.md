@@ -6,7 +6,7 @@ Prüfung 21.08.2026.
 ## Live
 
 Nach dem Aktivieren von GitHub Pages erreichbar unter
-`https://DEINUSERNAME.github.io/analysis-trainer/`
+`(https://frouzezh.github.io/fentanylanalysis/)`
 
 ## Inhalt
 
